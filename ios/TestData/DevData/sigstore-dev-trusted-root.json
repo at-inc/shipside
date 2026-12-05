@@ -1,0 +1,47 @@
+{
+  "certificateAuthorities": [
+    {
+      "certChain": {
+        "certificates": [
+          {
+            "rawBytes": "MIICATCCAYigAwIBAgIIZiET7Hdx7mIwCgYIKoZIzj0EAwMwMTEVMBMGA1UECgwMU2hpcHNpZGUgREVWMRgwFgYDVQQDDA9ERVYgRnVsY2lvIFJvb3QwIBcNMjAwMTAxMDAwMDAwWhgPMjA5OTEyMzEwMDAwMDBaMDkxFTATBgNVBAoMDFNoaXBzaWRlIERFVjEgMB4GA1UEAwwXREVWIEZ1bGNpbyBJbnRlcm1lZGlhdGUwdjAQBgcqhkjOPQIBBgUrgQQAIgNiAAQDzcP4zEiFRdm+bygUlXULMVB2U3FAhac6ZYQjScgcLbgyCsvAnZat+eWWrvGIBpkRZGcqwY7s1/8gk39mHMBbsC3jJcaxB5Q7JZYWt08O0z+IKSraEPr6ihRjBpc3lh2jYzBhMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBTu/PDDJgR8Pn0bVRInbeGbBg33QTAfBgNVHSMEGDAWgBRWcs+jGsOyPAe1xFzoKEduDJY2ijAKBggqhkjOPQQDAwNnADBkAjBcxL7cfEP/yz9V/YNacIToJ2/jzDCupZ3MIyzkAnsRjUXwKaihuI0LpzaF6NVuNfUCMHvNHCbSlx4EENWR8lUaF0nUrXX0FTlDXLuJVWJ4wbBHcUcltcJNN8FScSLLQBf8HQ=="
+          },
+          {
+            "rawBytes": "MIIB2TCCAWCgAwIBAgIJAOLOn1ifnwvIMAoGCCqGSM49BAMDMDExFTATBgNVBAoMDFNoaXBzaWRlIERFVjEYMBYGA1UEAwwPREVWIEZ1bGNpbyBSb290MCAXDTIwMDEwMTAwMDAwMFoYDzIwOTkxMjMxMDAwMDAwWjAxMRUwEwYDVQQKDAxTaGlwc2lkZSBERVYxGDAWBgNVBAMMD0RFViBGdWxjaW8gUm9vdDB2MBAGByqGSM49AgEGBSuBBAAiA2IABMVwwV0RRh/MZOgcFwSFqKMPawH7Za1TxXQUZCVTUYMx50gFfgl7yqSEEhKmC7i7FEYmhA068fgylhOmISzUw3IdBeJCPF8hBRw8bM1O6r16a0ttvRXLFBCp75XvQRAF/6NCMEAwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwHQYDVR0OBBYEFFZyz6Maw7I8B7XEXOgoR24MljaKMAoGCCqGSM49BAMDA2cAMGQCMAyoaXxGppshtRUTrJzZFAz5K/zakppwGx1t9x2Ep1qbuoHk7K5OyNA0K9svkX2GpgIwKh7llyBIPw5DuHiyLg1Ef+/TkyLnBxi+GyNnq5/xnD1W6Q/cMsspCYF8+01wXrie"
+          }
+        ]
+      },
+      "subject": {
+        "commonName": "DEV Fulcio Root",
+        "organization": "Shipside DEV"
+      },
+      "uri": "dev.shipside.invalid",
+      "validFor": {
+        "start": "2020-01-01T00:00:00Z"
+      }
+    }
+  ],
+  "mediaType": "application/vnd.dev.sigstore.trustedroot+json;version=0.1",
+  "timestampAuthorities": [
+    {
+      "certChain": {
+        "certificates": [
+          {
+            "rawBytes": "MIIByjCCAU+gAwIBAgIJAJeXs2+835N7MAoGCCqGSM49BAMDMC4xFTATBgNVBAoMDFNoaXBzaWRlIERFVjEVMBMGA1UEAwwMREVWIFRTQSBSb290MCAXDTIwMDEwMTAwMDAwMFoYDzIwOTkxMjMxMDAwMDAwWjApMRUwEwYDVQQKDAxTaGlwc2lkZSBERVYxEDAOBgNVBAMMB0RFViBUU0EwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAARfzcVHSGpxR7QolkA8Ihvu92A+O09ghcQRMCUuggE90Xo+NAajo2Ssarn50tv34we/xDJGMQdobraMdeJaTlBoo1kwVzAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB/wQEAwIHgDAWBgNVHSUBAf8EDDAKBggrBgEFBQcDCDAfBgNVHSMEGDAWgBRSRQiVE0uFlSZoc1x6e+j7X/FwHzAKBggqhkjOPQQDAwNpADBmAjEAtJAMqPKuQGqpXuiBe7jPI5QXDETRHxoe6OnvFt6EpJiWAMJzzlfQhuNP3alxP60+AjEAoO0QeMPQEFvQEQCBSI46uqwtp6AzKr0DhYftX2VBtb5JE3M2SxpUr1pBDV+S4XiA"
+          },
+          {
+            "rawBytes": "MIIB1DCCAVqgAwIBAgIJAN1MxXUcmJuYMAoGCCqGSM49BAMDMC4xFTATBgNVBAoMDFNoaXBzaWRlIERFVjEVMBMGA1UEAwwMREVWIFRTQSBSb290MCAXDTIwMDEwMTAwMDAwMFoYDzIwOTkxMjMxMDAwMDAwWjAuMRUwEwYDVQQKDAxTaGlwc2lkZSBERVYxFTATBgNVBAMMDERFViBUU0EgUm9vdDB2MBAGByqGSM49AgEGBSuBBAAiA2IABIgQxKoDugmvyLKuPU11ermCsxbQptgxswd/Mv/kruZlRws12u86ekeBRPHGowBO22b4Gqjp6P5voTeMYORogIADJzGApe2uwbI/gHVeOMAQDhv/E51E+sOL7hDHmS66FaNCMEAwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwHQYDVR0OBBYEFFJFCJUTS4WVJmhzXHp76Ptf8XAfMAoGCCqGSM49BAMDA2gAMGUCMQDHZRfmdH/ya9Fpf7gjfRI4y9FnnSVnk0JhPtkNrH5X9WBj7iHmmZktkuMqyaHkREcCMC/xEjjIeWQumxYb/Nzr8pFVKvdrv/gm6pUxjsSe+gbgg46adI6B47a2PvSTo01TMQ=="
+          }
+        ]
+      },
+      "subject": {
+        "commonName": "DEV TSA",
+        "organization": "Shipside DEV"
+      },
+      "uri": "dev.shipside.invalid",
+      "validFor": {
+        "start": "2020-01-01T00:00:00Z"
+      }
+    }
+  ]
+}

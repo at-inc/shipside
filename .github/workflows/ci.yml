@@ -1,0 +1,147 @@
+# Tests of every Shipside component, and the cross-language dev end-to-end run (tools/e2e-dev.sh):
+# the same bundle must give the same one-line result in the TypeScript, Rust, C++ and Swift verifiers.
+name: shipside-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: cargo test
+        working-directory: rust
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          cargo +stable test --locked
+
+  ts:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: npm test
+        working-directory: ts
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm test
+
+  cpp:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: make test
+        working-directory: cpp
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libssl-dev >/dev/null
+          make test OPENSSL_PREFIX=
+
+  swift:
+    runs-on: macos-26
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select the newest Xcode
+        if: runner.os == 'macOS'
+        run: sudo xcode-select -s "$(printf "%s\n" /Applications/Xcode_*.app | sort -V | tail -1)" && swift --version
+      - name: swift test
+        working-directory: swift
+        run: swift test
+
+  tools:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: npm test
+        run: |
+          set -euo pipefail
+          (cd ts && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+          (cd tools && npm ci --ignore-scripts --no-audit --no-fund && npm test)
+
+  e2e:
+    # Linux: TypeScript, Rust, C++. macOS: the same plus Swift.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            require: rust,cpp
+          - os: macos-26
+            require: rust,cpp,swift
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Select the newest Xcode
+        if: runner.os == 'macOS'
+        run: sudo xcode-select -s "$(printf "%s\n" /Applications/Xcode_*.app | sort -V | tail -1)" && swift --version
+      - name: OpenSSL headers (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libssl-dev >/dev/null
+      - name: tools/e2e-dev.sh
+        env:
+          E2E_REQUIRE: ${{ matrix.require }}
+          # Linux: use the system OpenSSL rather than a Homebrew prefix.
+          E2E_MAKE_ARGS: ${{ runner.os == 'Linux' && 'OPENSSL_PREFIX=' || '' }}
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+          tools/e2e-dev.sh "$RUNNER_TEMP/ledger"
+
+  tla:
+    # Quick check of the TLA+ models (optional: allowed to fail without failing CI).
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # v1.7.4 is TLA+'s latest stable release; v1.8.0 is a rolling pre-release whose jar is replaced in
+      # place, which broke this pin on 2026-12-03.
+      - name: Fetch tla2tools.jar v1.7.4 by pinned URL and SHA-256
+        run: |
+          set -euo pipefail
+          curl --proto '=https' -fsSL -o "$RUNNER_TEMP/tla2tools.jar" \
+            https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $RUNNER_TEMP/tla2tools.jar" | sha256sum -c -
+      - name: check.py (quick)
+        run: |
+          TLA_JAR="$RUNNER_TEMP/tla2tools.jar" TLA_JAVA="$(command -v java)" python3 spec/tla/check.py

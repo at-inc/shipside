@@ -1,0 +1,2 @@
+// Copy to ios/Local.xcconfig (ignored by git) and set your Apple team id for device builds.
+DEVELOPMENT_TEAM =

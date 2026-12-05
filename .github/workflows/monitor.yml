@@ -1,0 +1,127 @@
+# Shipside transparency monitor (spec/FORMAT.md §9, DESIGN D4).
+#
+# The monitor is meant to run in an account the release operators do NOT control: a fork or mirror
+# of the ledger in a separate organization, with its own chat webhook. An operator who controls
+# this repository could disable or edit this copy; it is a convenience, not the real monitor.
+#
+# For every signer key in every root and targets version, it lists the log entries under that key
+# and flags any digest that is not the signing digest of an envelope reachable from a shipside/*
+# tag. On findings it opens an issue and sends a chat alarm.
+name: shipside-monitor
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  LEDGER_DIR: examples/demo/ledger
+  # The monitor pins its own root (from the ceremony record); in an independent account this
+  # file is the monitor operator's copy, not something the release operators can change.
+  PINNED_ROOT: examples/demo/pinned-root.json
+  # Log endpoints keyed by origin AND public key ({"logs":[{"origin","public","url"|"devlog"}]}),
+  # the monitor operator's own configuration. The standard dev log maps to the ledger's devlog/.
+  # A log a verified root lists without an endpoint here is a finding.
+  MONITOR_LOGS: examples/demo/monitor-logs.json
+
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      findings: ${{ steps.monitor.outputs.findings }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Build the tooling
+        run: |
+          set -euo pipefail
+          (cd ts && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+          (cd tools && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+      - name: Monitor
+        id: monitor
+        run: |
+          set +e
+          # Logs come from the verified roots' x-shipside.logs (public Rekor; a dev ledger's dev log).
+          # Findings: unexplained entries, entries from unlisted logs, tags that do not verify, forks.
+          logs=()
+          [ ! -f "$MONITOR_LOGS" ] || logs=(--logs "$MONITOR_LOGS")
+          node tools/bin/shipside monitor --ledger "$LEDGER_DIR" --trusted-root "$PINNED_ROOT" "${logs[@]}" --out "$RUNNER_TEMP/report.md" --json "$RUNNER_TEMP/report.json"
+          rc=$?
+          set -e
+          case $rc in
+            0) echo "findings=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "findings=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::monitor could not run (exit $rc); no findings issue is filed"; exit "$rc" ;;
+          esac
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shipside-monitor-report
+          path: |
+            ${{ runner.temp }}/report.md
+            ${{ runner.temp }}/report.json
+          retention-days: 90
+
+  alarm:
+    needs: monitor
+    if: needs.monitor.outputs.findings == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    outputs:
+      issue: ${{ steps.issue.outputs.url }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: shipside-monitor-report
+          path: ${{ runner.temp }}/report
+      - name: Open an issue
+        id: issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          url=$(gh issue create --repo "$GITHUB_REPOSITORY" --title "Shipside monitor: unexplained log entries under signer keys" \
+            --body-file "$RUNNER_TEMP/report/report.md")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+  notify:
+    needs: [monitor, alarm]
+    if: always() && needs.monitor.outputs.findings == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Build the tooling
+        run: |
+          set -euo pipefail
+          (cd ts && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+          (cd tools && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: shipside-monitor-report
+          path: ${{ runner.temp }}/report
+      - name: Chat alarm
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_NOTIFY_USERS: ${{ vars.SLACK_NOTIFY_USERS }}
+          SLACK_RELEASE_WEBHOOK: ${{ secrets.SLACK_RELEASE_WEBHOOK }}
+          ISSUE: ${{ needs.alarm.outputs.issue }}
+        run: node tools/bin/shipside bot monitor-alarm --report "$RUNNER_TEMP/report/report.json" --issue "$ISSUE"

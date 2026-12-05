@@ -1,0 +1,223 @@
+# Shipside release: build with the approved reusable builder, then draft the release statement
+# and open it as a pull request for the signers (spec/DESIGN.md D2, D8).
+#
+# This is the template a product repository copies. In this repository it releases the dev demo
+# product built from examples/demo (channel dev, dev ledger in examples/demo/ledger). A product
+# repository changes:
+#   - LEDGER_DIR / INPUTS_FILE below (usually "." and "shipside.inputs.json");
+#   - the build job's `uses:` line to the pinned builder,
+#       uses: at-inc/shipside/.github/workflows/build.yml@<40-hex commit approved in targets>
+#     and BUILDER_COMMIT to that same commit (the provenance check refuses any mismatch);
+#   - the tooling checkout to at-inc/shipside at a reviewed commit.
+# Nothing CI writes here is trusted: the signers' own tools re-check the statement, the predecessor,
+# the commit range and the provenance before anyone signs.
+name: shipside-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      product:
+        description: Product id
+        type: string
+        default: demo
+      channel:
+        description: Channel
+        type: choice
+        options: [dev, staging, production]
+        default: dev
+      version:
+        description: Version string (display only; verifiers order by sequence)
+        type: string
+        required: true
+
+permissions: {}
+
+env:
+  LEDGER_DIR: examples/demo/ledger
+  INPUTS_FILE: examples/demo/shipside.inputs.json
+  # The pinned root payload (from the ceremony record), read from the default branch's tooling
+  # checkout, never from the ledger or a release branch. Product repositories point this at
+  # their own pinned root file.
+  PINNED_ROOT: examples/demo/pinned-root.json
+
+jobs:
+  build:
+    # Local call for the dev demo: the builder commit is this run's commit.
+    uses: ./.github/workflows/build.yml
+    with:
+      config: examples/demo/shipside.inputs.json
+      runner: ubuntu-24.04
+      docker: false
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      actions: read
+
+  draft:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      product: ${{ steps.info.outputs.product }}
+      channel: ${{ steps.info.outputs.channel }}
+      sequence: ${{ steps.info.outputs.sequence }}
+      release_id: ${{ steps.info.outputs.release_id }}
+      branch: ${{ steps.pr.outputs.branch }}
+      pr: ${{ steps.pr.outputs.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Build the tooling
+        run: |
+          set -euo pipefail
+          (cd ts && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+          (cd tools && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: shipside-outputs
+          path: ${{ runner.temp }}/out
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: shipside-provenance
+          path: ${{ runner.temp }}/prov
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: shipside-build-manifest
+          path: ${{ runner.temp }}/out
+      - name: Draft the statement
+        id: draft
+        env:
+          PRODUCT: ${{ inputs.product }}
+          CHANNEL: ${{ inputs.channel }}
+          VERSION: ${{ inputs.version }}
+          DIGESTS: ${{ needs.build.outputs.digests }}
+          # Product repositories: the 40-hex commit pinned in the build job's `uses:` line.
+          BUILDER_COMMIT: ${{ github.sha }}
+          SOURCE_REPO: ${{ github.server_url }}/${{ github.repository }}
+          SOURCE_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$DIGESTS" > "$RUNNER_TEMP/digests.json"
+          node tools/bin/shipside draft --ledger "$LEDGER_DIR" \
+            --product "$PRODUCT" --channel "$CHANNEL" --version "$VERSION" \
+            --artifacts-dir "$RUNNER_TEMP/out" --digests "$RUNNER_TEMP/digests.json" \
+            --provenance "$RUNNER_TEMP/prov/provenance.sigstore.json" \
+            --repository "$SOURCE_REPO" --commit "$GITHUB_SHA" --ref "$SOURCE_REF" \
+            --builder-id "github:at-inc/shipside/.github/workflows/build.yml@$BUILDER_COMMIT" > "$RUNNER_TEMP/release-id"
+      - name: Parsed release fields
+        id: info
+        env:
+          PRODUCT: ${{ inputs.product }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -euo pipefail
+          # draft always takes the highest sequence of the product and channel.
+          seq=$(find "$LEDGER_DIR/releases/$PRODUCT/$CHANNEL" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | grep -E '^[1-9][0-9]*$' | sort -n | tail -1)
+          node tools/bin/shipside info --ledger "$LEDGER_DIR" --product "$PRODUCT" --channel "$CHANNEL" --sequence "$seq" | tee -a "$GITHUB_OUTPUT"
+      - name: Open the pull request for the signers
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          P: ${{ steps.info.outputs.product }}
+          C: ${{ steps.info.outputs.channel }}
+          N: ${{ steps.info.outputs.sequence }}
+          RID: ${{ steps.info.outputs.release_id }}
+          DIR: ${{ steps.info.outputs.release_dir }}
+          BASE: ${{ github.event.repository.default_branch }}
+          DEV: ${{ steps.info.outputs.dev }}
+          FIRST: ${{ steps.info.outputs.first }}
+        run: |
+          set -euo pipefail
+          branch="shipside/$P/$C/$N"
+          gh auth setup-git
+          git config user.name "shipside-release"
+          git config user.email "shipside-release@users.noreply.github.com"
+          git switch -c "$branch"
+          git add "$DIR"
+          git commit -q -m "shipside: draft $P/$C/$N ($RID)"
+          git push -q origin "$branch"
+          {
+            echo "Release statement for **$P/$C** sequence **$N**, release id \`$RID\`."
+            echo
+            echo "Signers: review and sign with your own tool. It uses the root you pinned at enrollment and re-checks everything it shows:"
+            echo
+            echo '```'
+            echo "git fetch origin $branch && git switch $branch"
+            extra=""
+            [ "$DEV" != true ] || extra=" --devlog ./$LEDGER_DIR/devlog"
+            echo "shipside-signer sign --ledger ./$LEDGER_DIR --product $P --channel $C --sequence $N --release $RID --yubikey$extra"
+            echo '```'
+            echo
+            if [ "$FIRST" = true ]; then
+              echo
+              echo "**WARNING: this is a first release (no predecessor).** Your signer will warn and require its first-release flag; add it only if you expected a first release."
+            fi
+            echo
+            echo "Push the signature file to this branch, or paste the printed \`shipside-sig/v1 ...\` line as a comment here."
+            echo "When the threshold is met, the collect workflow publishes (log entry, bundle, tag)."
+          } > "$RUNNER_TEMP/pr-body.md"
+          url=$(gh pr create --base "$BASE" --head "$branch" \
+            --title "shipside: $P/$C/$N" --body-file "$RUNNER_TEMP/pr-body.md")
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+  notify:
+    # The bot holds the chat token but no write permission; it re-checks independently (D8).
+    needs: draft
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - name: Check out the tooling (default branch)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: tooling
+          persist-credentials: false
+      - name: Check out the release branch (data only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.draft.outputs.branch }}
+          path: ledger
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Build the tooling
+        working-directory: tooling
+        run: |
+          set -euo pipefail
+          (cd ts && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+          (cd tools && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: shipside-outputs
+          path: ${{ runner.temp }}/out
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: shipside-build-manifest
+          path: ${{ runner.temp }}/out
+      - name: Draft notice with an independent check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_NOTIFY_USERS: ${{ vars.SLACK_NOTIFY_USERS }}
+          SLACK_RELEASE_WEBHOOK: ${{ secrets.SLACK_RELEASE_WEBHOOK }}
+          P: ${{ needs.draft.outputs.product }}
+          C: ${{ needs.draft.outputs.channel }}
+          N: ${{ needs.draft.outputs.sequence }}
+          PR: ${{ needs.draft.outputs.pr }}
+        run: |
+          SHIPSIDE_TRUSTED_ROOT="tooling/$PINNED_ROOT" node tooling/tools/bin/shipside bot draft --ledger "ledger/$LEDGER_DIR" --ledger-path "$LEDGER_DIR" \
+            --product "$P" --channel "$C" --sequence "$N" --pr "$PR" --artifacts "$RUNNER_TEMP/out" --print

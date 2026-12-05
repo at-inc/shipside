@@ -1,0 +1,34 @@
+# Manual test of the "Shipside Releases" chat bot: sends a labelled test DM to each member id in
+# vars.SLACK_NOTIFY_USERS with secrets.SLACK_BOT_TOKEN (or posts to secrets.SLACK_RELEASE_WEBHOOK).
+# Fails (--strict) if nothing could be delivered, so a misconfiguration shows up here.
+name: shipside-notify-test
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Build the tooling
+        run: |
+          set -euo pipefail
+          (cd ts && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+          (cd tools && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+      - name: Test DM
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_NOTIFY_USERS: ${{ vars.SLACK_NOTIFY_USERS }}
+          SLACK_RELEASE_WEBHOOK: ${{ secrets.SLACK_RELEASE_WEBHOOK }}
+        run: node tools/bin/shipside bot test --strict

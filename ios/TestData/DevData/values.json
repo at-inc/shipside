@@ -1,0 +1,37 @@
+{
+  "artifact2": "8991e412d20de9b9ce6f293d6ef7227dbd4d8581a2f8d3dbde5fd95c1d266067",
+  "builder": {
+    "github": {
+      "commit": "cccccccccccccccccccccccccccccccccccccccc",
+      "issuer": "https://token.actions.githubusercontent.com",
+      "modes": [
+        {
+          "docker": false,
+          "runner": "ubuntu-24.04-arm"
+        }
+      ],
+      "runnerEnvironment": "github-hosted",
+      "sigstore": "github",
+      "workflow": "example-org/shipside/.github/workflows/build.yml"
+    },
+    "id": "github:example-org/shipside/.github/workflows/build.yml@cccccccccccccccccccccccccccccccccccccccc",
+    "kind": "github-actions",
+    "products": [
+      "demo",
+      "rebuilt"
+    ]
+  },
+  "channel": "dev",
+  "commit1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "commit2": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "product": "demo",
+  "rebuiltRelease": "b7c646f9616368b513f86d2f4236f8f564bd20b3963c02bc91aa75469e3bae9f",
+  "release1": "4b2e79e48835098ca9e9e4b8826415caf8fb5557fb211f95f752684ae8577dd1",
+  "release2": "62c74674fd8c0807992e1484ee311fd60a5ac91ee6df8b8c83299d0e4035164f",
+  "releaseKeyIds": [
+    "4107c068da93a1ba32d16f429cc85780d25f6a963e8d3f1882ae6b46de067cb8",
+    "9f285c9ea8de64f526c7820aed293b0983250af1788c15ab575989b23fd066ba",
+    "b0ca4a228f704e5011ea1c111f7375f54f8e519ef9da99e9e7105bb77ee2e69a"
+  ],
+  "repository": "https://github.com/example-org/demo"
+}

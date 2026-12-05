@@ -1,0 +1,15 @@
+target/
+node_modules/
+.build/
+.swiftpm/
+DerivedData/
+build/
+out/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+*.o
+*.a
+/cpp/bin/
+.env
+*.se-key

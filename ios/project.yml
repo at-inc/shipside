@@ -1,0 +1,106 @@
+name: ShipsideSigner
+options:
+  bundleIdPrefix: dev.shipside
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  Shipside:
+    path: ../swift
+  YubiKit:
+    url: https://github.com/Yubico/yubikit-swift
+    exactVersion: 1.5.0
+targets:
+  ShipsideSigner:
+    type: application
+    platform: iOS
+    sources:
+      - path: ShipsideSigner
+        excludes:
+          - Resources/TrustedRoots/README.md
+      - path: ShipsideSigner/Resources/TrustedRoots
+        type: folder
+        buildPhase: resources
+      - path: TestData/DevData
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: Shipside
+        product: ShipsideVerify
+      - package: Shipside
+        product: ShipsideProvenance
+      - package: Shipside
+        product: ShipsideSigning
+      - package: Shipside
+        product: ShipsideSignerCore
+      - package: YubiKit
+        product: YubiKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.shipside.signer
+        PRODUCT_NAME: ShipsideSigner
+        INFOPLIST_KEY_CFBundleDisplayName: Shipside Signer
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: false
+      configs:
+        Release:
+          # The DEV sample and DEV trust root ship in DEBUG builds only.
+          EXCLUDED_SOURCE_FILE_NAMES: DevData
+    info:
+      path: ShipsideSigner/Info.plist
+      properties:
+        CFBundleDisplayName: Shipside Signer
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        CFBundleURLTypes:
+          - CFBundleURLName: dev.shipside.signer.review
+            CFBundleURLSchemes: [shipside]
+        NSFaceIDUsageDescription: Face ID authorizes each signature made with your Secure Enclave key.
+        NFCReaderUsageDescription: NFC talks to your YubiKey to read its public key and sign releases.
+        com.apple.developer.nfc.readersession.iso7816.select-identifiers: [A000000308]
+        UISupportedExternalAccessoryProtocols: [com.yubico.ylp]
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: ShipsideSigner/ShipsideSigner.entitlements
+      properties:
+        com.apple.developer.nfc.readersession.formats: [TAG]
+        com.apple.security.smartcard: true
+  ShipsideSignerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ShipsideSignerTests
+    dependencies:
+      - target: ShipsideSigner
+      - package: Shipside
+        product: ShipsideVerify
+      - package: Shipside
+        product: ShipsideSigning
+      - package: Shipside
+        product: ShipsideSignerCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.shipside.signer.tests
+        GENERATE_INFOPLIST_FILE: true
+        CODE_SIGN_STYLE: Automatic
+schemes:
+  ShipsideSigner:
+    build:
+      targets:
+        ShipsideSigner: all
+        ShipsideSignerTests: [test]
+    test:
+      targets: [ShipsideSignerTests]
+      gatherCoverageData: false

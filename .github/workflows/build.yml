@@ -1,0 +1,352 @@
+# Shipside reusable builder (spec/DESIGN.md D2, D12). Product repositories call it pinned by commit:
+#
+#   jobs:
+#     build:
+#       uses: at-inc/shipside/.github/workflows/build.yml@<40-hex commit approved in targets>
+#       permissions: { contents: read, id-token: write, attestations: write, actions: read }
+#
+# Its builder id is "github:at-inc/shipside/.github/workflows/build.yml@<that commit>". Any change to
+# this file is a new commit, so a new builder id, so it needs a new approval by the signers in the
+# targets metadata (2 of 3, logged in Rekor). A caller that pins a branch or tag gets provenance whose
+# Build Signer Digest no approved builder entry names, and signer tools refuse it.
+#
+# Why two jobs (D12, "builders cannot sign for themselves"):
+#   - build: runs the caller's build script with NO token permissions beyond reading the source, NO
+#     id-token, NO secrets, inside a container pinned by digest with the network disabled, from
+#     inputs fetched only by SHA-256. Whatever the build script does, it holds no credential that
+#     could create an attestation, so it cannot attest an arbitrary digest.
+#   - attest: holds id-token/attestations, but runs no build step and no code from the caller's
+#     repository: it only downloads the build job's outputs, re-hashes them, compares them with the
+#     digests the build job reported, and attests exactly those files.
+# No caches are restored anywhere (a poisoned cache would be an unreviewed input).
+#
+# Modes (input `docker`):
+#   - default (docker: false): the build script runs inside the image pinned by digest in the inputs
+#     file, with `docker run --network=none`. Network-off builds are the strong default.
+#   - docker: true: the build script runs directly on the runner and may use the runner's Docker
+#     daemon and the network (e.g. `docker buildx` pulling base images by digest, `cargo fetch
+#     --locked` checking Cargo.lock checksums, nitro-cli in docker). The build job still has only
+#     `contents: read`, no id-token, no secrets, and the script runs with a scrubbed environment
+#     (no GITHUB_TOKEN, no runner files). This mode relies on the product pinning EVERY input by
+#     hash (base images by digest, lock files with checksums), and, for products that need it, on
+#     the signer-side rebuild policy (spec/FORMAT.md §5.4), under which each signer rebuilds and
+#     compares before signing.
+# The runner (input `runner`, allowlist below) and the mode are recorded in build-manifest.json
+# {runner, docker, hostedRunner, inputsPath, inputsSha256}, which the attest job writes from its own
+# inputs and attests in ONE attestation together with the outputs (so the manifest binds exactly
+# these artifacts). Before writing it, the attest job asks the Actions API (`actions: read`) which
+# runner the build job used, finding the build job by name from its own record, and fails unless it
+# ran in the GitHub-hosted runner group (id 0) with exactly the requested label (FORMAT §5.3). Signer tools require the mode to
+# be one of the builder's approved github.modes and hostedRunner to be true.
+#
+# Callers grant: permissions: { contents: read, id-token: write, attestations: write, actions: read }
+name: shipside-build
+
+on:
+  workflow_call:
+    inputs:
+      config:
+        description: Path of the inputs file in the caller's repository (image, script, outputs, inputs)
+        type: string
+        default: shipside.inputs.json
+      runner:
+        description: Runner for the build job; one of ubuntu-24.04, ubuntu-24.04-arm (anything else fails)
+        type: string
+        default: ubuntu-24.04
+      docker:
+        description: Run the build script on the runner with Docker and network (see the header)
+        type: boolean
+        default: false
+    outputs:
+      digests:
+        description: 'JSON array of {"name","sha256","size"} of the attested files (outputs and build-manifest.json)'
+        value: ${{ jobs.attest.outputs.digests }}
+      outputs-artifact:
+        description: Name of the workflow artifact holding the outputs
+        value: shipside-outputs
+      provenance-artifact:
+        description: Name of the workflow artifact holding provenance.sigstore.json
+        value: shipside-provenance
+      manifest-artifact:
+        description: Name of the workflow artifact holding build-manifest.json
+        value: shipside-build-manifest
+      runner:
+        description: Runner the build job ran on
+        value: ${{ jobs.build.outputs.runner }}
+      docker:
+        description: Whether the build ran in docker mode
+        value: ${{ jobs.build.outputs.docker }}
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Check the runner against the allowlist
+        env:
+          RUNNER_LABEL: ${{ inputs.runner }}
+        run: |
+          case "$RUNNER_LABEL" in
+            ubuntu-24.04|ubuntu-24.04-arm) echo "runner $RUNNER_LABEL" ;;
+            *) echo "::error::runner must be ubuntu-24.04 or ubuntu-24.04-arm"; exit 1 ;;
+          esac
+
+  build:
+    needs: check
+    # Only ever one of the two allowlisted labels, whatever the input says.
+    runs-on: ${{ inputs.runner == 'ubuntu-24.04-arm' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    permissions:
+      contents: read
+    outputs:
+      digests: ${{ steps.hash.outputs.digests }}
+      inputs_sha256: ${{ steps.config.outputs.inputs_sha256 }}
+      runner: ${{ inputs.runner }}
+      docker: ${{ inputs.docker }}
+    steps:
+      - name: Check out the caller's source at the triggering commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Validate the inputs file
+        id: config
+        env:
+          CONFIG: ${{ inputs.config }}
+          DOCKER_MODE: ${{ inputs.docker }}
+        run: |
+          set -euo pipefail
+          safe='^[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*$'
+          [[ "$CONFIG" =~ $safe ]] || { echo "::error::bad config path"; exit 1; }
+          [ -f "$CONFIG" ] && [ ! -L "$CONFIG" ] || { echo "::error::$CONFIG is not a regular file"; exit 1; }
+          jq -e 'type == "object"' "$CONFIG" >/dev/null
+          image=$(jq -r '.image // ""' "$CONFIG")
+          if [ "$DOCKER_MODE" != true ] || [ -n "$image" ]; then
+            [[ "$image" =~ ^[a-z0-9][a-z0-9./_-]*(:[A-Za-z0-9._-]+)?@sha256:[0-9a-f]{64}$ ]] \
+              || { echo "::error::image must be pinned by digest (name@sha256:<64 hex>)"; exit 1; }
+          fi
+          script=$(jq -r '.script // ""' "$CONFIG")
+          [[ "$script" =~ $safe ]] && [ -f "$script" ] && [ ! -L "$script" ] || { echo "::error::script must be a regular file in the repository"; exit 1; }
+          n=$(jq '.outputs | if type == "array" then length else -1 end' "$CONFIG")
+          [ "$n" -ge 1 ] && [ "$n" -le 64 ] || { echo "::error::outputs must list 1 to 64 paths"; exit 1; }
+          jq -e '.inputs | type == "array"' "$CONFIG" >/dev/null || { echo "::error::inputs must be an array (may be empty)"; exit 1; }
+          {
+            echo "image=$image"
+            echo "script=$script"
+            echo "inputs_sha256=$(sha256sum "$CONFIG" | cut -d' ' -f1)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Fetch inputs by SHA-256 (any missing hash or mismatch fails)
+        env:
+          CONFIG: ${{ inputs.config }}
+        run: |
+          set -euo pipefail
+          safe='^[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*$'
+          count=$(jq '.inputs | length' "$CONFIG")
+          for i in $(seq 0 $((count - 1))); do
+            url=$(jq -r ".inputs[$i].url // \"\"" "$CONFIG")
+            sha=$(jq -r ".inputs[$i].sha256 // \"\"" "$CONFIG")
+            dest=$(jq -r ".inputs[$i].path // \"\"" "$CONFIG")
+            [[ "$url" =~ ^https://[A-Za-z0-9._~:/?#@!\$\&\'()*+,\;=%-]+$ ]] || { echo "::error::input $i: url must be https"; exit 1; }
+            [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::input $i has no sha256"; exit 1; }
+            [[ "$dest" =~ $safe ]] || { echo "::error::input $i: bad path"; exit 1; }
+            [ ! -e "$dest" ] || { echo "::error::input $i: $dest already exists in the source"; exit 1; }
+            mkdir -p "$(dirname "$dest")"
+            curl --proto '=https' --tlsv1.2 -fsSL --retry 3 -o "$dest.part" "$url"
+            got=$(sha256sum "$dest.part" | cut -d' ' -f1)
+            [ "$got" = "$sha" ] || { echo "::error::input $i: sha256 $got, expected $sha"; exit 1; }
+            mv "$dest.part" "$dest"
+            echo "input $i ok: $dest"
+          done
+
+      - name: Pull the build image by digest
+        if: ${{ !inputs.docker }}
+        env:
+          IMAGE: ${{ steps.config.outputs.image }}
+        run: docker pull --quiet "$IMAGE"
+
+      - name: Build with the network disabled
+        if: ${{ !inputs.docker }}
+        env:
+          IMAGE: ${{ steps.config.outputs.image }}
+          SCRIPT: ${{ steps.config.outputs.script }}
+        run: |
+          set -euo pipefail
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          export SOURCE_DATE_EPOCH
+          docker run --rm --network=none --cap-drop=ALL --security-opt=no-new-privileges \
+            --user "$(id -u):$(id -g)" -e SOURCE_DATE_EPOCH -e HOME=/tmp \
+            -v "$PWD:/src" -w /src --entrypoint /bin/sh "$IMAGE" "$SCRIPT"
+
+      - name: Build on the runner with Docker (docker mode)
+        if: ${{ inputs.docker }}
+        env:
+          SCRIPT: ${{ steps.config.outputs.script }}
+        run: |
+          set -euo pipefail
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          # Scrubbed environment: no GITHUB_* files or tokens reach the script.
+          env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" \
+            DOCKER_BUILDKIT=1 /bin/sh "$SCRIPT"
+
+      - name: Hash the declared outputs
+        id: hash
+        env:
+          CONFIG: ${{ inputs.config }}
+        run: |
+          set -euo pipefail
+          safe='^[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*$'
+          out="$RUNNER_TEMP/shipside-out"
+          rm -rf "$out" && mkdir -p "$out"
+          for p in $(jq -r '.outputs[]' "$CONFIG"); do
+            [[ "$p" =~ $safe ]] || { echo "::error::bad output path"; exit 1; }
+            [ -f "$p" ] && [ ! -L "$p" ] || { echo "::error::output $p is not a regular file"; exit 1; }
+            name=$(basename "$p")
+            [[ "$name" =~ ^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$ ]] || { echo "::error::output name $name"; exit 1; }
+            [ "$name" != build-manifest.json ] || { echo "::error::build-manifest.json is reserved"; exit 1; }
+            [ ! -e "$out/$name" ] || { echo "::error::two outputs named $name"; exit 1; }
+            cp "$p" "$out/$name"
+          done
+          digests=$(cd "$out" && for f in $(find . -mindepth 1 -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort); do
+              printf '{"name":"%s","sha256":"%s","size":%d}\n' "$f" "$(sha256sum "$f" | cut -d' ' -f1)" "$(stat -c %s "$f")"
+            done | jq -cs .)
+          echo "digests=$digests" >> "$GITHUB_OUTPUT"
+          echo "$digests" | jq .
+
+      - name: Upload the outputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shipside-outputs
+          path: ${{ runner.temp }}/shipside-out/
+          if-no-files-found: error
+          retention-days: 30
+
+  attest:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+      attestations: write
+      contents: read
+      actions: read
+    outputs:
+      digests: ${{ steps.manifest.outputs.digests }}
+    steps:
+      # No checkout and no build step in this job: only download, re-hash, compare, attest.
+      - name: Download the build job's outputs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: shipside-outputs
+          path: ${{ runner.temp }}/out
+
+      - name: Re-hash and compare with the build job's digests
+        env:
+          DIGESTS: ${{ needs.build.outputs.digests }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/out"
+          if find . -mindepth 1 ! -type f | grep -q .; then echo "::error::unexpected non-file in outputs"; exit 1; fi
+          expected=$(printf '%s' "$DIGESTS" | jq -r 'sort_by(.name)[] | "\(.sha256) \(.size) \(.name)"')
+          actual=$(for f in $(find . -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort); do
+              printf '%s %s %s\n' "$(sha256sum "$f" | cut -d' ' -f1)" "$(stat -c %s "$f")" "$f"
+            done)
+          if [ "$expected" != "$actual" ]; then
+            echo "::error::downloaded outputs differ from the build job's digests"
+            diff <(echo "$expected") <(echo "$actual") || true
+            exit 1
+          fi
+          echo "$actual"
+
+      # Nothing the build job reports about itself is used here (a job on a self-hosted runner could
+      # report the id of a hosted job). This job finds its OWN record by its own check run id, takes
+      # the run attempt and the reusable-workflow name prefix from it, and finds the build job by
+      # name in that attempt. GitHub-hosted runners are in runner group 0 ("GitHub Actions") with
+      # exactly the requested label; a self-hosted runner, even one registered with
+      # --no-default-labels and a lookalike label, is in a runner group of its own (id >= 1).
+      - name: Check through the Actions API that the build job ran on a GitHub-hosted runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SELF_ID: ${{ job.check_run_id }}
+          RUNNER_LABEL: ${{ inputs.runner }}
+        run: |
+          set -euo pipefail
+          [[ "$SELF_ID" =~ ^[0-9]+$ ]] || { echo "::error::no job.check_run_id for this job"; exit 1; }
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+            --jq '.jobs[]' | jq -s . > "$RUNNER_TEMP/jobs.json"
+          self=$(jq -c --argjson id "$SELF_ID" '[.[] | select(.id == $id)]' "$RUNNER_TEMP/jobs.json")
+          [ "$(jq length <<<"$self")" = 1 ] || { echo "::error::this job's own record was not found"; exit 1; }
+          self_name=$(jq -r '.[0].name' <<<"$self")
+          case "$self_name" in
+            attest) build_name=build ;;
+            *" / attest") build_name="${self_name% / attest} / build" ;;
+            *) echo "::error::unexpected job name $self_name"; exit 1 ;;
+          esac
+          jq --arg n "$build_name" '[.[] | select(.name == $n)]' "$RUNNER_TEMP/jobs.json" > "$RUNNER_TEMP/build-job.json"
+          jq -e 'length == 1' "$RUNNER_TEMP/build-job.json" >/dev/null || { echo "::error::expected exactly one job named '$build_name' in this run attempt"; exit 1; }
+          jq '.[0] | {id, name, run_attempt, runner_name, runner_group_id, runner_group_name, labels, conclusion}' "$RUNNER_TEMP/build-job.json"
+          jq -e '.[0].conclusion == "success"' "$RUNNER_TEMP/build-job.json" >/dev/null || { echo "::error::the build job did not succeed"; exit 1; }
+          jq -e '.[0].runner_group_id == 0 and .[0].runner_group_name == "GitHub Actions"' "$RUNNER_TEMP/build-job.json" >/dev/null \
+            || { echo "::error::the build job did not run in the GitHub-hosted runner group (id 0)"; exit 1; }
+          jq -e --arg l "$RUNNER_LABEL" '.[0].labels == [$l]' "$RUNNER_TEMP/build-job.json" >/dev/null \
+            || { echo "::error::the build job's labels are not exactly [$RUNNER_LABEL]"; exit 1; }
+          jq -e '.[0].runner_name | test("^GitHub Actions [0-9]+$")' "$RUNNER_TEMP/build-job.json" >/dev/null \
+            || { echo "::error::the build job's runner name is not a GitHub-hosted one"; exit 1; }
+
+      - name: Write build-manifest.json (runner and mode, from this job's own inputs)
+        id: manifest
+        env:
+          DIGESTS: ${{ needs.build.outputs.digests }}
+          RUNNER_LABEL: ${{ inputs.runner }}
+          DOCKER_MODE: ${{ inputs.docker }}
+          INPUTS_SHA256: ${{ needs.build.outputs.inputs_sha256 }}
+          INPUTS_PATH: ${{ inputs.config }}
+        run: |
+          set -euo pipefail
+          [[ "$INPUTS_SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::bad inputs digest"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/manifest"
+          m="$RUNNER_TEMP/manifest/build-manifest.json"
+          # Canonical (sorted keys, no whitespace) so it is also a Shipside JSON document.
+          # hostedRunner: true only because the previous step checked it through the Actions API.
+          # inputsPath + inputsSha256 let a signer check the inputs file at the reviewed commit.
+          [[ "$INPUTS_PATH" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*$ ]] || { echo "::error::bad inputs path"; exit 1; }
+          jq -cnS --arg r "$RUNNER_LABEL" --argjson d "$DOCKER_MODE" --arg i "$INPUTS_SHA256" --arg p "$INPUTS_PATH" \
+            '{runner: $r, docker: $d, hostedRunner: true, inputsPath: $p, inputsSha256: $i}' | tr -d '\n' > "$m"
+          cat "$m"; echo
+          entry=$(jq -cn --arg s "$(sha256sum "$m" | cut -d' ' -f1)" --argjson n "$(stat -c %s "$m")" '{name: "build-manifest.json", sha256: $s, size: $n}')
+          echo "digests=$(printf '%s' "$DIGESTS" | jq -c --argjson e "$entry" '. + [$e] | sort_by(.name)')" >> "$GITHUB_OUTPUT"
+
+      # One attest-build-provenance call for the outputs AND the manifest: they must be subjects of
+      # the same attestation (FORMAT §8.2 step 4).
+      - name: Attest exactly those files and the manifest
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            ${{ runner.temp }}/out/*
+            ${{ runner.temp }}/manifest/build-manifest.json
+
+      - name: Keep the Sigstore bundle
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/prov"
+          cp "$BUNDLE" "$RUNNER_TEMP/prov/provenance.sigstore.json"
+
+      - name: Upload the manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shipside-build-manifest
+          path: ${{ runner.temp }}/manifest/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload the provenance
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shipside-provenance
+          path: ${{ runner.temp }}/prov/
+          if-no-files-found: error
+          retention-days: 30

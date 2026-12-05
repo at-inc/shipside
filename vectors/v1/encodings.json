@@ -1,0 +1,425 @@
+{
+  "base64": [
+    {
+      "decoded": "",
+      "input": "",
+      "name": "empty",
+      "valid": true
+    },
+    {
+      "decoded": "00",
+      "input": "QUE9PQ==",
+      "name": "one-byte",
+      "valid": true
+    },
+    {
+      "decoded": "0000",
+      "input": "QUFBPQ==",
+      "name": "two-bytes",
+      "valid": true
+    },
+    {
+      "decoded": "000000",
+      "input": "QUFBQQ==",
+      "name": "three-bytes",
+      "valid": true
+    },
+    {
+      "decoded": "00108310518720928b30d38f41149351559761969b71d79f8218a39259a7a29aabb2dbafc31cb3d35db7e39ebbf3dfbf",
+      "input": "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ejAxMjM0NTY3ODkrLw==",
+      "name": "alphabet",
+      "valid": true
+    },
+    {
+      "input": "QUE=",
+      "name": "missing-padding-2",
+      "valid": false
+    },
+    {
+      "input": "QUFB",
+      "name": "missing-padding-1",
+      "valid": false
+    },
+    {
+      "input": "QUE9PT0=",
+      "name": "extra-padding",
+      "valid": false
+    },
+    {
+      "input": "PT09PQ==",
+      "name": "padding-only",
+      "valid": false
+    },
+    {
+      "input": "QUE9PUFBQUE=",
+      "name": "padding-in-middle",
+      "valid": false
+    },
+    {
+      "input": "QUI9PQ==",
+      "name": "nonzero-trailing-bits-1",
+      "valid": false
+    },
+    {
+      "input": "QUFCPQ==",
+      "name": "nonzero-trailing-bits-2",
+      "valid": false
+    },
+    {
+      "input": "LV84PQ==",
+      "name": "url-safe-alphabet",
+      "valid": false
+    },
+    {
+      "input": "QUEgQUE=",
+      "name": "space",
+      "valid": false
+    },
+    {
+      "input": "QUFBQQo=",
+      "name": "trailing-newline",
+      "valid": false
+    },
+    {
+      "input": "QUFBQQpBQUFB",
+      "name": "line-break",
+      "valid": false
+    },
+    {
+      "input": "QUFBQQ0KQUFBQQ==",
+      "name": "crlf",
+      "valid": false
+    },
+    {
+      "input": "QUEqQQ==",
+      "name": "non-alphabet",
+      "valid": false
+    },
+    {
+      "input": "QUFBQUE=",
+      "name": "length-5",
+      "valid": false
+    },
+    {
+      "decoded": "68656c6c6f",
+      "input": "YUdWc2JHOD0=",
+      "name": "hello",
+      "valid": true
+    }
+  ],
+  "der": [
+    {
+      "input": "MEQCIDdcovc/R7SWCoQSqxSbUBRJP3o1VNnr+V48VJwUl1L2AiBix+g6O75jkgY0JBKfi2HSZIKV5v6GyJkdFYQnYPUfmA==",
+      "name": "minimal",
+      "r": "375ca2f73f47b4960a8412ab149b5014493f7a3554d9ebf95e3c549c149752f6",
+      "s": "62c7e83a3bbe6392063424129f8b61d2648295e6fe86c8991d15842760f51f98",
+      "valid": true
+    },
+    {
+      "input": "MEUCIDdcovc/R7SWCoQSqxSbUBRJP3o1VNnr+V48VJwUl1L2AiEAnTgXxMRBnG75y9vtYHSeLVhkZMaokNXr1qRGm5tuBbk=",
+      "name": "high-s",
+      "r": "375ca2f73f47b4960a8412ab149b5014493f7a3554d9ebf95e3c549c149752f6",
+      "s": "9d3817c4c4419c6ef9cbdbed60749e2d586464c6a890d5ebd6a4469b9b6e05b9",
+      "valid": true
+    },
+    {
+      "input": "MAYCAQECAQE=",
+      "name": "r-one-s-one",
+      "r": "0000000000000000000000000000000000000000000000000000000000000001",
+      "s": "0000000000000000000000000000000000000000000000000000000000000001",
+      "valid": true
+    },
+    {
+      "input": "MEUCIQD/////AAAAAP//////////vOb6racXnoTzucrC/GMlUAIgYsfoOju+Y5IGNCQSn4th0mSCleb+hsiZHRWEJ2D1H5g=",
+      "name": "r-n-minus-1",
+      "r": "ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632550",
+      "s": "62c7e83a3bbe6392063424129f8b61d2648295e6fe86c8991d15842760f51f98",
+      "valid": true
+    },
+    {
+      "input": "MEUCIQCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIgYsfoOju+Y5IGNCQSn4th0mSCleb+hsiZHRWEJ2D1H5g=",
+      "name": "r-high-bit-33-bytes",
+      "r": "8000000000000000000000000000000000000000000000000000000000000000",
+      "s": "62c7e83a3bbe6392063424129f8b61d2648295e6fe86c8991d15842760f51f98",
+      "valid": true
+    },
+    {
+      "input": "MEUCIQD/////AAAAAP//////////vOb6racXnoTzucrC/GMlUQIgYsfoOju+Y5IGNCQSn4th0mSCleb+hsiZHRWEJ2D1H5g=",
+      "name": "r-equals-n",
+      "valid": false
+    },
+    {
+      "input": "MEUCIDdcovc/R7SWCoQSqxSbUBRJP3o1VNnr+V48VJwUl1L2AiEA/////wAAAAD//////////7zm+q2nF56E87nKwvxjJVE=",
+      "name": "s-equals-n",
+      "valid": false
+    },
+    {
+      "input": "MCUCAQACIGLH6Do7vmOSBjQkEp+LYdJkgpXm/obImR0VhCdg9R+Y",
+      "name": "r-zero",
+      "valid": false
+    },
+    {
+      "input": "MCUCIDdcovc/R7SWCoQSqxSbUBRJP3o1VNnr+V48VJwUl1L2AgEA",
+      "name": "s-zero",
+      "valid": false
+    },
+    {
+      "input": "MCQCAAIgYsfoOju+Y5IGNCQSn4th0mSCleb+hsiZHRWEJ2D1H5g=",
+      "name": "r-empty",
+      "valid": false
+    },
+    {
+      "input": "MCYCAoABAiBix+g6O75jkgY0JBKfi2HSZIKV5v6GyJkdFYQnYPUfmA==",
+      "name": "r-negative",
+      "valid": false
+    },
+    {
+      "input": "MEQCIIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAiBix+g6O75jkgY0JBKfi2HSZIKV5v6GyJkdFYQnYPUfmA==",
+      "name": "r-high-bit-without-zero",
+      "valid": false
+    },
+    {
+      "input": "MCYCAgABAiBix+g6O75jkgY0JBKfi2HSZIKV5v6GyJkdFYQnYPUfmA==",
+      "name": "r-nonminimal-leading-zero",
+      "valid": false
+    },
+    {
+      "input": "MEYCIgAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACIGLH6Do7vmOSBjQkEp+LYdJkgpXm/obImR0VhCdg9R+Y",
+      "name": "r-nonminimal-two-zeros",
+      "valid": false
+    },
+    {
+      "input": "MEYCIgEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECIGLH6Do7vmOSBjQkEp+LYdJkgpXm/obImR0VhCdg9R+Y",
+      "name": "r-34-bytes",
+      "valid": false
+    },
+    {
+      "input": "MIFEAiA3XKL3P0e0lgqEEqsUm1AUST96NVTZ6/lePFScFJdS9gIgYsfoOju+Y5IGNCQSn4th0mSCleb+hsiZHRWEJ2D1H5g=",
+      "name": "long-form-sequence-length",
+      "valid": false
+    },
+    {
+      "input": "MEUCgSA3XKL3P0e0lgqEEqsUm1AUST96NVTZ6/lePFScFJdS9gIgYsfoOju+Y5IGNCQSn4th0mSCleb+hsiZHRWEJ2D1H5g=",
+      "name": "long-form-integer-length",
+      "valid": false
+    },
+    {
+      "input": "MEUCIDdcovc/R7SWCoQSqxSbUBRJP3o1VNnr+V48VJwUl1L2AiBix+g6O75jkgY0JBKfi2HSZIKV5v6GyJkdFYQnYPUfmA==",
+      "name": "sequence-length-too-long",
+      "valid": false
+    },
+    {
+      "input": "MEMCIDdcovc/R7SWCoQSqxSbUBRJP3o1VNnr+V48VJwUl1L2AiBix+g6O75jkgY0JBKfi2HSZIKV5v6GyJkdFYQnYPUfmA==",
+      "name": "sequence-length-too-short",
+      "valid": false
+    },
+    {
+      "input": "MEQCIDdcovc/R7SWCoQSqxSbUBRJP3o1VNnr+V48VJwUl1L2AiBix+g6O75jkgY0JBKfi2HSZIKV5v6GyJkdFYQnYPUfmAA=",
+      "name": "trailing-byte",
+      "valid": false
+    },
+    {
+      "input": "MUQCIDdcovc/R7SWCoQSqxSbUBRJP3o1VNnr+V48VJwUl1L2AiBix+g6O75jkgY0JBKfi2HSZIKV5v6GyJkdFYQnYPUfmA==",
+      "name": "wrong-sequence-tag",
+      "valid": false
+    },
+    {
+      "input": "MEQDIDdcovc/R7SWCoQSqxSbUBRJP3o1VNnr+V48VJwUl1L2AiBix+g6O75jkgY0JBKfi2HSZIKV5v6GyJkdFYQnYPUfmA==",
+      "name": "wrong-integer-tag",
+      "valid": false
+    },
+    {
+      "input": "MCICIDdcovc/R7SWCoQSqxSbUBRJP3o1VNnr+V48VJwUl1L2",
+      "name": "missing-s",
+      "valid": false
+    },
+    {
+      "input": "N1yi9z9HtJYKhBKrFJtQFEk/ejVU2ev5XjxUnBSXUvZix+g6O75jkgY0JBKfi2HSZIKV5v6GyJkdFYQnYPUfmA==",
+      "name": "raw-r-s",
+      "valid": false
+    },
+    {
+      "input": "",
+      "name": "empty",
+      "valid": false
+    }
+  ],
+  "description": "Strict encodings (FORMAT.md 2 and 3). input: base64 of the raw input bytes. base64/hex: decoded is lowercase hex of the result. timestamp: unix is Unix seconds. der: r and s are the 32-byte big-endian scalars of a valid ECDSA-Sig-Value.",
+  "hex": [
+    {
+      "decoded": "",
+      "input": "",
+      "name": "empty",
+      "valid": true
+    },
+    {
+      "decoded": "00ff7a",
+      "input": "MDBmZjdh",
+      "name": "lowercase",
+      "valid": true
+    },
+    {
+      "input": "MDBGRjdB",
+      "name": "uppercase",
+      "valid": false
+    },
+    {
+      "input": "YUI=",
+      "name": "mixed-case",
+      "valid": false
+    },
+    {
+      "input": "YWJj",
+      "name": "odd-length",
+      "valid": false
+    },
+    {
+      "input": "MGc=",
+      "name": "non-hex",
+      "valid": false
+    },
+    {
+      "input": "MHgwMA==",
+      "name": "prefix-0x",
+      "valid": false
+    },
+    {
+      "input": "MDAgZmY=",
+      "name": "space",
+      "valid": false
+    }
+  ],
+  "timestamp": [
+    {
+      "input": "MTk3MC0wMS0wMVQwMDowMDowMFo=",
+      "name": "epoch",
+      "unix": 0,
+      "valid": true
+    },
+    {
+      "input": "OTk5OS0xMi0zMVQyMzo1OTo1OVo=",
+      "name": "max",
+      "unix": 253402300799,
+      "valid": true
+    },
+    {
+      "input": "MjAyNi0xMS0yNVQwMDowMDowMFo=",
+      "name": "typical",
+      "unix": 1795564800,
+      "valid": true
+    },
+    {
+      "input": "MjAyNC0wMi0yOVQxMjozNDo1Nlo=",
+      "name": "leap-day-2024",
+      "unix": 1709210096,
+      "valid": true
+    },
+    {
+      "input": "MjAwMC0wMi0yOVQwMDowMDowMFo=",
+      "name": "leap-day-2000",
+      "unix": 951782400,
+      "valid": true
+    },
+    {
+      "input": "MjAyMy0wMi0yOVQwMDowMDowMFo=",
+      "name": "not-leap-2023",
+      "valid": false
+    },
+    {
+      "input": "MjEwMC0wMi0yOVQwMDowMDowMFo=",
+      "name": "not-leap-2100",
+      "valid": false
+    },
+    {
+      "input": "MTk2OS0xMi0zMVQyMzo1OTo1OVo=",
+      "name": "before-epoch",
+      "valid": false
+    },
+    {
+      "input": "MjAyNi0wMC0xMFQwMDowMDowMFo=",
+      "name": "month-00",
+      "valid": false
+    },
+    {
+      "input": "MjAyNi0xMy0xMFQwMDowMDowMFo=",
+      "name": "month-13",
+      "valid": false
+    },
+    {
+      "input": "MjAyNi0wMS0wMFQwMDowMDowMFo=",
+      "name": "day-00",
+      "valid": false
+    },
+    {
+      "input": "MjAyNi0wNC0zMVQwMDowMDowMFo=",
+      "name": "april-31",
+      "valid": false
+    },
+    {
+      "input": "MjAyNi0xMi0zMVQwMDowMDowMFo=",
+      "name": "december-31",
+      "unix": 1798675200,
+      "valid": true
+    },
+    {
+      "input": "MjAyNi0wMS0wMVQyNDowMDowMFo=",
+      "name": "hour-24",
+      "valid": false
+    },
+    {
+      "input": "MjAyNi0wMS0wMVQwMDo2MDowMFo=",
+      "name": "minute-60",
+      "valid": false
+    },
+    {
+      "input": "MjAxNi0xMi0zMVQyMzo1OTo2MFo=",
+      "name": "leap-second",
+      "valid": false
+    },
+    {
+      "input": "MjAyNi0wMS0wMXQwMDowMDowMFo=",
+      "name": "lowercase-t",
+      "valid": false
+    },
+    {
+      "input": "MjAyNi0wMS0wMVQwMDowMDowMHo=",
+      "name": "lowercase-z",
+      "valid": false
+    },
+    {
+      "input": "MjAyNi0wMS0wMSAwMDowMDowMFo=",
+      "name": "space-separator",
+      "valid": false
+    },
+    {
+      "input": "MjAyNi0wMS0wMVQwMDowMDowMA==",
+      "name": "no-zone",
+      "valid": false
+    },
+    {
+      "input": "MjAyNi0wMS0wMVQwMDowMDowMCswMDowMA==",
+      "name": "offset-zone",
+      "valid": false
+    },
+    {
+      "input": "MjAyNi0wMS0wMVQwMDowMDowMC4wWg==",
+      "name": "fractional-seconds",
+      "valid": false
+    },
+    {
+      "input": "MTAwMDAtMDEtMDFUMDA6MDA6MDBa",
+      "name": "five-digit-year",
+      "valid": false
+    },
+    {
+      "input": "MjAyNi0xLTAxVDAwOjAwOjAwWg==",
+      "name": "short-month",
+      "valid": false
+    },
+    {
+      "input": "MjAyNi0rMS0wMVQwMDowMDowMFo=",
+      "name": "signed-digit",
+      "valid": false
+    }
+  ]
+}

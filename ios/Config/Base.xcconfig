@@ -1,0 +1,3 @@
+// Shared build settings. Put your own DEVELOPMENT_TEAM in ios/Local.xcconfig (git-ignored),
+// for example:  DEVELOPMENT_TEAM = ABCDE12345
+#include? "../Local.xcconfig"

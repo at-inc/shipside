@@ -1,0 +1,22 @@
+{
+  "artifactSHA256": "3c1e79825287ad56cf4dc687c4838d401014a0c8e911e8c039779c8e7b2baf49",
+  "dsseBuilder": {
+    "id": "dsse:test-builder@3333333333333333333333333333333333333333333333333333333333333333",
+    "image": "3333333333333333333333333333333333333333333333333333333333333333",
+    "point": "04cd8ac0a9d43b6a217f3ea77c41f5ef7e105eb52ea2f1c4ecc8cac045e4115e4e716964c732bc5ac84d0f50ff693b5359e6c801562e866676a9e3be15eb6bd0f9"
+  },
+  "log": {
+    "origin": "test-log.example - 42",
+    "point": "0478c1d5a5414035426ad30c7190088fe5fc819635282b858d0ba63b0f57691732cc52b9b217a11fffa3ca7fa5826ae711c8e87d13a03ef50fe8b8e338bafc6ca2"
+  },
+  "modes": [
+    {
+      "docker": false,
+      "runner": "ubuntu-24.04-arm"
+    }
+  ],
+  "repository": "https://github.com/example-org/app",
+  "sourceCommit": "2222222222222222222222222222222222222222",
+  "workflow": "example-org/shipside/.github/workflows/build.yml",
+  "workflowCommit": "1111111111111111111111111111111111111111"
+}

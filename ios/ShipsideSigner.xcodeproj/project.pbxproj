@@ -1,0 +1,658 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		027D43BA61A599387358D387 /* Review.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6C8FACCA99BD8260268D794 /* Review.swift */; };
+		0F9FCEF6D07985DC73B68951 /* AppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFB35C0911960746E9FA2772 /* AppError.swift */; };
+		1BF36C531ADDB3E1022A932A /* ShipsideSigning in Frameworks */ = {isa = PBXBuildFile; productRef = 5C1650333F93E8389181A3DD /* ShipsideSigning */; };
+		2380818FFE9D6C5CA75B7BA5 /* ShipsideSignerCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4C8DA9B38B4738D86ED45DFE /* ShipsideSignerCore */; };
+		26138003BA2A0A6797F8900B /* SignerState.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3DD92EF3EAC35EE405E56E /* SignerState.swift */; };
+		34E09FB205300F11731E6E35 /* KeysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 201B9AB0A2511D712151786D /* KeysView.swift */; };
+		42F0A2951B54C05699D37C10 /* ShipsideSignerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DC7C04CFBAFC327FB531357 /* ShipsideSignerApp.swift */; };
+		459872FD8721DEAB7C10D5C4 /* PinnedRootsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0085961C8873696E6CD94B46 /* PinnedRootsView.swift */; };
+		4A97AA33D440BE1DA3D44944 /* ReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD291FED6FE8CD9C4EBC5CF6 /* ReviewView.swift */; };
+		60202F472BFB0478846F898D /* ManualEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2DEF78AB716A7CC886ECBFC /* ManualEntryView.swift */; };
+		625FD3321E26D07F515DB84C /* SignView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2677275F67A4B18353492D93 /* SignView.swift */; };
+		63A34E292674E6E7C7547C28 /* PipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A166DF71C0C1B79044B0191 /* PipelineTests.swift */; };
+		8833222E4C653775951BFCE0 /* ReviewRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62438901B56319E42AA33E46 /* ReviewRequest.swift */; };
+		8AE274B84662034966408BF3 /* ShipsideVerify in Frameworks */ = {isa = PBXBuildFile; productRef = B7D72CA37C9F4B111909C04C /* ShipsideVerify */; };
+		8E6326ED958E68E3144E4F19 /* EndToEndTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052FECFADE371216CCC6D1FD /* EndToEndTests.swift */; };
+		914890324AE8B7896343E0E7 /* ShipsideSigning in Frameworks */ = {isa = PBXBuildFile; productRef = 089114EFC95FF1BA1147A8C5 /* ShipsideSigning */; };
+		9A1F93F177303C025BFBFFF6 /* ShipsideProvenance in Frameworks */ = {isa = PBXBuildFile; productRef = 8AE18E20CFEA73A2DF419609 /* ShipsideProvenance */; };
+		9F33BC1035795E0DF2F09FEB /* TrustedRoots in Resources */ = {isa = PBXBuildFile; fileRef = 5AF7971BB5193ADFDAE67BDD /* TrustedRoots */; };
+		AA72902871F13E3C7A4AF369 /* Signers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3704F568A3CD428E7C595A9F /* Signers.swift */; };
+		C6C5C9AC641853E7908D9DA7 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C715936B33B67DFDCC1DD918 /* AppModel.swift */; };
+		C9922E3C0AB6AA603CD4A5A4 /* YubiKit in Frameworks */ = {isa = PBXBuildFile; productRef = A0C38CD243BCA35CDF51DF2B /* YubiKit */; };
+		D5561B0FB60CDC087F223C42 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = D00AE97315FB1E70DA34FA3D /* Keychain.swift */; };
+		D75FB3660ABBD19DA65586B2 /* VerbatimText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E0C0EC26BCD5373732120E0 /* VerbatimText.swift */; };
+		DAC7A33949B65CC87A4B701F /* Ledger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65CD2470F382B9BF2BF3524C /* Ledger.swift */; };
+		E0C06984D9CD080C731F1B1C /* Holders.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD1A189A4245BFC13C52E9A /* Holders.swift */; };
+		EB3DC58B4C8DEEB0928971C4 /* DevData in Resources */ = {isa = PBXBuildFile; fileRef = C62487A32C4BB4843BBF44D4 /* DevData */; };
+		EBA25746A3D1F165C572E274 /* ShipsideVerify in Frameworks */ = {isa = PBXBuildFile; productRef = B68909067AF5D8DB9D40E999 /* ShipsideVerify */; };
+		F029582CF0B0A3824C2F946E /* ShipsideSignerCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5106F2527C7C02E7E600F61F /* ShipsideSignerCore */; };
+		F1BDF860E83C0EB2656EECB4 /* YubiKeyAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32DBC173E10782D6FFAFDB3E /* YubiKeyAccess.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		9A3312A91E1CDE05075251BE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A6295F1688A47A7BCA1F3E80 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6B0097B8247136593B45741E;
+			remoteInfo = ShipsideSigner;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0085961C8873696E6CD94B46 /* PinnedRootsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedRootsView.swift; sourceTree = "<group>"; };
+		052FECFADE371216CCC6D1FD /* EndToEndTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndToEndTests.swift; sourceTree = "<group>"; };
+		201B9AB0A2511D712151786D /* KeysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeysView.swift; sourceTree = "<group>"; };
+		2677275F67A4B18353492D93 /* SignView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignView.swift; sourceTree = "<group>"; };
+		29AA33A2D2E4AA5EE83C3CB1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		2E0C0EC26BCD5373732120E0 /* VerbatimText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerbatimText.swift; sourceTree = "<group>"; };
+		32DBC173E10782D6FFAFDB3E /* YubiKeyAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YubiKeyAccess.swift; sourceTree = "<group>"; };
+		3704F568A3CD428E7C595A9F /* Signers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Signers.swift; sourceTree = "<group>"; };
+		3A166DF71C0C1B79044B0191 /* PipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipelineTests.swift; sourceTree = "<group>"; };
+		5AF7971BB5193ADFDAE67BDD /* TrustedRoots */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TrustedRoots; path = ShipsideSigner/Resources/TrustedRoots; sourceTree = SOURCE_ROOT; };
+		62438901B56319E42AA33E46 /* ReviewRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewRequest.swift; sourceTree = "<group>"; };
+		65CD2470F382B9BF2BF3524C /* Ledger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ledger.swift; sourceTree = "<group>"; };
+		6613E4716EB8A8653FF74429 /* ShipsideSigner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShipsideSigner.entitlements; sourceTree = "<group>"; };
+		9DC7C04CFBAFC327FB531357 /* ShipsideSignerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShipsideSignerApp.swift; sourceTree = "<group>"; };
+		A870C411056503885BD6A8B2 /* swift */ = {isa = PBXFileReference; lastKnownFileType = folder; name = swift; path = ../swift; sourceTree = SOURCE_ROOT; };
+		AD137BEF2397F28B7EA44618 /* ShipsideSigner.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ShipsideSigner.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BD291FED6FE8CD9C4EBC5CF6 /* ReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewView.swift; sourceTree = "<group>"; };
+		BFB35C0911960746E9FA2772 /* AppError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppError.swift; sourceTree = "<group>"; };
+		C62487A32C4BB4843BBF44D4 /* DevData */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DevData; path = TestData/DevData; sourceTree = SOURCE_ROOT; };
+		C715936B33B67DFDCC1DD918 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		CA3DD92EF3EAC35EE405E56E /* SignerState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignerState.swift; sourceTree = "<group>"; };
+		D00AE97315FB1E70DA34FA3D /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		D2DEF78AB716A7CC886ECBFC /* ManualEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualEntryView.swift; sourceTree = "<group>"; };
+		D6C8FACCA99BD8260268D794 /* Review.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Review.swift; sourceTree = "<group>"; };
+		DDD1A189A4245BFC13C52E9A /* Holders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Holders.swift; sourceTree = "<group>"; };
+		E9029D6187379DA6ED81F383 /* ShipsideSignerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ShipsideSignerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		ED0CD03D84695076B815165B /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3B82580435CBE77D8BBF3453 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EBA25746A3D1F165C572E274 /* ShipsideVerify in Frameworks */,
+				9A1F93F177303C025BFBFFF6 /* ShipsideProvenance in Frameworks */,
+				1BF36C531ADDB3E1022A932A /* ShipsideSigning in Frameworks */,
+				F029582CF0B0A3824C2F946E /* ShipsideSignerCore in Frameworks */,
+				C9922E3C0AB6AA603CD4A5A4 /* YubiKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B482A2E67A7BAD3340E8C131 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8AE274B84662034966408BF3 /* ShipsideVerify in Frameworks */,
+				914890324AE8B7896343E0E7 /* ShipsideSigning in Frameworks */,
+				2380818FFE9D6C5CA75B7BA5 /* ShipsideSignerCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0A7B0A18BFB3F5C1ABDEBE52 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				BFB35C0911960746E9FA2772 /* AppError.swift */,
+				DDD1A189A4245BFC13C52E9A /* Holders.swift */,
+				D00AE97315FB1E70DA34FA3D /* Keychain.swift */,
+				65CD2470F382B9BF2BF3524C /* Ledger.swift */,
+				D6C8FACCA99BD8260268D794 /* Review.swift */,
+				62438901B56319E42AA33E46 /* ReviewRequest.swift */,
+				3704F568A3CD428E7C595A9F /* Signers.swift */,
+				CA3DD92EF3EAC35EE405E56E /* SignerState.swift */,
+				32DBC173E10782D6FFAFDB3E /* YubiKeyAccess.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		0E7E61CFF9B4567665E26FF3 /* TestData */ = {
+			isa = PBXGroup;
+			children = (
+				C62487A32C4BB4843BBF44D4 /* DevData */,
+			);
+			path = TestData;
+			sourceTree = "<group>";
+		};
+		12F6A75BA925DA89C7D61071 /* ShipsideSignerTests */ = {
+			isa = PBXGroup;
+			children = (
+				052FECFADE371216CCC6D1FD /* EndToEndTests.swift */,
+				3A166DF71C0C1B79044B0191 /* PipelineTests.swift */,
+			);
+			path = ShipsideSignerTests;
+			sourceTree = "<group>";
+		};
+		30FB7EB690CE2990C8AD78C3 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				ED0CD03D84695076B815165B /* Base.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		619263A9A44164604D059D4E /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				5AF7971BB5193ADFDAE67BDD /* TrustedRoots */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		78085A45F56856580569C1DB /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AD137BEF2397F28B7EA44618 /* ShipsideSigner.app */,
+				E9029D6187379DA6ED81F383 /* ShipsideSignerTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8C4E18E6057F177C517D2B46 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				C715936B33B67DFDCC1DD918 /* AppModel.swift */,
+				9DC7C04CFBAFC327FB531357 /* ShipsideSignerApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		DC389A94A5BC108A3315758A = {
+			isa = PBXGroup;
+			children = (
+				30FB7EB690CE2990C8AD78C3 /* Config */,
+				DD289EFF01B4FB68F615BFBF /* Packages */,
+				ECCF5467B80D1DA21A9906AB /* ShipsideSigner */,
+				12F6A75BA925DA89C7D61071 /* ShipsideSignerTests */,
+				0E7E61CFF9B4567665E26FF3 /* TestData */,
+				78085A45F56856580569C1DB /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		DD289EFF01B4FB68F615BFBF /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				A870C411056503885BD6A8B2 /* swift */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		E606593C9A27BBBFEA0881D2 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				201B9AB0A2511D712151786D /* KeysView.swift */,
+				D2DEF78AB716A7CC886ECBFC /* ManualEntryView.swift */,
+				0085961C8873696E6CD94B46 /* PinnedRootsView.swift */,
+				BD291FED6FE8CD9C4EBC5CF6 /* ReviewView.swift */,
+				2677275F67A4B18353492D93 /* SignView.swift */,
+				2E0C0EC26BCD5373732120E0 /* VerbatimText.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		ECCF5467B80D1DA21A9906AB /* ShipsideSigner */ = {
+			isa = PBXGroup;
+			children = (
+				29AA33A2D2E4AA5EE83C3CB1 /* Info.plist */,
+				6613E4716EB8A8653FF74429 /* ShipsideSigner.entitlements */,
+				8C4E18E6057F177C517D2B46 /* App */,
+				0A7B0A18BFB3F5C1ABDEBE52 /* Core */,
+				619263A9A44164604D059D4E /* Resources */,
+				E606593C9A27BBBFEA0881D2 /* UI */,
+			);
+			path = ShipsideSigner;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		5CDAFDB40B48A46F894E5E2D /* ShipsideSignerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 73C40B3E89ED0A0E415347B6 /* Build configuration list for PBXNativeTarget "ShipsideSignerTests" */;
+			buildPhases = (
+				A7F5A437ADADBDF3CA24A451 /* Sources */,
+				B482A2E67A7BAD3340E8C131 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B443DCC44B83347E23CD91CB /* PBXTargetDependency */,
+			);
+			name = ShipsideSignerTests;
+			packageProductDependencies = (
+				B7D72CA37C9F4B111909C04C /* ShipsideVerify */,
+				089114EFC95FF1BA1147A8C5 /* ShipsideSigning */,
+				4C8DA9B38B4738D86ED45DFE /* ShipsideSignerCore */,
+			);
+			productName = ShipsideSignerTests;
+			productReference = E9029D6187379DA6ED81F383 /* ShipsideSignerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		6B0097B8247136593B45741E /* ShipsideSigner */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 216721AF9F598AF8299D17A5 /* Build configuration list for PBXNativeTarget "ShipsideSigner" */;
+			buildPhases = (
+				AE6CE38CAC4F99F51C191F98 /* Sources */,
+				BAE576BB7B4D1720ED688255 /* Resources */,
+				3B82580435CBE77D8BBF3453 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ShipsideSigner;
+			packageProductDependencies = (
+				B68909067AF5D8DB9D40E999 /* ShipsideVerify */,
+				8AE18E20CFEA73A2DF419609 /* ShipsideProvenance */,
+				5C1650333F93E8389181A3DD /* ShipsideSigning */,
+				5106F2527C7C02E7E600F61F /* ShipsideSignerCore */,
+				A0C38CD243BCA35CDF51DF2B /* YubiKit */,
+			);
+			productName = ShipsideSigner;
+			productReference = AD137BEF2397F28B7EA44618 /* ShipsideSigner.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A6295F1688A47A7BCA1F3E80 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					5CDAFDB40B48A46F894E5E2D = {
+						ProvisioningStyle = Automatic;
+					};
+					6B0097B8247136593B45741E = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = E97965D4C5FC2E67F50D9383 /* Build configuration list for PBXProject "ShipsideSigner" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = DC389A94A5BC108A3315758A;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				9F56AE985170B989899F8ED3 /* XCRemoteSwiftPackageReference "yubikit-swift" */,
+				DADDFA1995F04C7223662AA3 /* XCLocalSwiftPackageReference "../swift" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 78085A45F56856580569C1DB /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6B0097B8247136593B45741E /* ShipsideSigner */,
+				5CDAFDB40B48A46F894E5E2D /* ShipsideSignerTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BAE576BB7B4D1720ED688255 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EB3DC58B4C8DEEB0928971C4 /* DevData in Resources */,
+				9F33BC1035795E0DF2F09FEB /* TrustedRoots in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A7F5A437ADADBDF3CA24A451 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8E6326ED958E68E3144E4F19 /* EndToEndTests.swift in Sources */,
+				63A34E292674E6E7C7547C28 /* PipelineTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AE6CE38CAC4F99F51C191F98 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0F9FCEF6D07985DC73B68951 /* AppError.swift in Sources */,
+				C6C5C9AC641853E7908D9DA7 /* AppModel.swift in Sources */,
+				E0C06984D9CD080C731F1B1C /* Holders.swift in Sources */,
+				D5561B0FB60CDC087F223C42 /* Keychain.swift in Sources */,
+				34E09FB205300F11731E6E35 /* KeysView.swift in Sources */,
+				DAC7A33949B65CC87A4B701F /* Ledger.swift in Sources */,
+				60202F472BFB0478846F898D /* ManualEntryView.swift in Sources */,
+				459872FD8721DEAB7C10D5C4 /* PinnedRootsView.swift in Sources */,
+				027D43BA61A599387358D387 /* Review.swift in Sources */,
+				8833222E4C653775951BFCE0 /* ReviewRequest.swift in Sources */,
+				4A97AA33D440BE1DA3D44944 /* ReviewView.swift in Sources */,
+				42F0A2951B54C05699D37C10 /* ShipsideSignerApp.swift in Sources */,
+				625FD3321E26D07F515DB84C /* SignView.swift in Sources */,
+				26138003BA2A0A6797F8900B /* SignerState.swift in Sources */,
+				AA72902871F13E3C7A4AF369 /* Signers.swift in Sources */,
+				D75FB3660ABBD19DA65586B2 /* VerbatimText.swift in Sources */,
+				F1BDF860E83C0EB2656EECB4 /* YubiKeyAccess.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B443DCC44B83347E23CD91CB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6B0097B8247136593B45741E /* ShipsideSigner */;
+			targetProxy = 9A3312A91E1CDE05075251BE /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2BD71C6C958D26968F8687C5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.shipside.signer.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ShipsideSigner.app/ShipsideSigner";
+			};
+			name = Debug;
+		};
+		5816CBA337C14F9EFA611F83 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.shipside.signer.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ShipsideSigner.app/ShipsideSigner";
+			};
+			name = Release;
+		};
+		80FE8AA41DA9AF231B42D9D8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = ShipsideSigner/ShipsideSigner.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				EXCLUDED_SOURCE_FILE_NAMES = DevData;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ShipsideSigner/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Shipside Signer";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.shipside.signer;
+				PRODUCT_NAME = ShipsideSigner;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		89FAFDDB0D7411587A11F70A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = ShipsideSigner/ShipsideSigner.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ShipsideSigner/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Shipside Signer";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.shipside.signer;
+				PRODUCT_NAME = ShipsideSigner;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B9F692830C626F847B0CD8C9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = ED0CD03D84695076B815165B /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		EB2AF469A463BB9E7D7A2212 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = ED0CD03D84695076B815165B /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		216721AF9F598AF8299D17A5 /* Build configuration list for PBXNativeTarget "ShipsideSigner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				89FAFDDB0D7411587A11F70A /* Debug */,
+				80FE8AA41DA9AF231B42D9D8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		73C40B3E89ED0A0E415347B6 /* Build configuration list for PBXNativeTarget "ShipsideSignerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2BD71C6C958D26968F8687C5 /* Debug */,
+				5816CBA337C14F9EFA611F83 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E97965D4C5FC2E67F50D9383 /* Build configuration list for PBXProject "ShipsideSigner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EB2AF469A463BB9E7D7A2212 /* Debug */,
+				B9F692830C626F847B0CD8C9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		DADDFA1995F04C7223662AA3 /* XCLocalSwiftPackageReference "../swift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../swift;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		9F56AE985170B989899F8ED3 /* XCRemoteSwiftPackageReference "yubikit-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Yubico/yubikit-swift";
+			requirement = {
+				kind = exactVersion;
+				version = 1.5.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		089114EFC95FF1BA1147A8C5 /* ShipsideSigning */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ShipsideSigning;
+		};
+		4C8DA9B38B4738D86ED45DFE /* ShipsideSignerCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ShipsideSignerCore;
+		};
+		5106F2527C7C02E7E600F61F /* ShipsideSignerCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ShipsideSignerCore;
+		};
+		5C1650333F93E8389181A3DD /* ShipsideSigning */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ShipsideSigning;
+		};
+		8AE18E20CFEA73A2DF419609 /* ShipsideProvenance */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ShipsideProvenance;
+		};
+		A0C38CD243BCA35CDF51DF2B /* YubiKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9F56AE985170B989899F8ED3 /* XCRemoteSwiftPackageReference "yubikit-swift" */;
+			productName = YubiKit;
+		};
+		B68909067AF5D8DB9D40E999 /* ShipsideVerify */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ShipsideVerify;
+		};
+		B7D72CA37C9F4B111909C04C /* ShipsideVerify */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ShipsideVerify;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A6295F1688A47A7BCA1F3E80 /* Project object */;
+}
