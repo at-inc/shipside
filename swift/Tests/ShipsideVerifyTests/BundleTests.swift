@@ -205,6 +205,49 @@ final class BundleTests: XCTestCase {
         XCTAssertNil(verify(w.bundle(targets: tEnv, release: .object(env))).error)
     }
 
+    func testRekorV1Service() {
+        let host = "rekor.sigstore.dev", pub = w.log.json["public"]!
+        let pin: JSONValue = .object(["rekorV1": .string(host), "public": pub])
+        for invalid: JSONValue in [
+            .object(["rekorV1": .string(host), "origin": .string(w.log.origin), "public": pub]),
+            .object(["rekorV1": .string("other.example"), "public": pub]),
+            .object(["rekorV1": .bool(true), "public": pub]),
+            .object(["rekorV1": .string(host), "public": .string("04")]),
+        ] {
+            XCTAssertEqual(RootMetadata.parse(w.rootValue(logs: [invalid])).error, .schema)
+        }
+        func checkpoint(_ origin: String, name: String = "rekor.sigstore.dev", key: TestKey? = nil)
+            -> (inout [String: JSONValue]) -> Void {
+            { proof in
+                let hash = Hex.decode(proof["rootHash"]!.stringValue!)!
+                let note = self.w.log.checkpoint(treeSize: 11, rootHash: hash, origin: origin, signer: key, name: name)
+                proof["checkpoint"] = .string(Base64.encode(note))
+            }
+        }
+        let signers = Array(w.rootKeys.prefix(2))
+        let payload = canon(w.rootValue(version: 2, logs: [pin]))
+        let rotation = w.envelope(type: PayloadType.tuf, payload: payload, signers: signers)
+        let t = w.envelope(type: PayloadType.tuf, payload: canon(w.targetsValue()), signers: signers,
+                           mutateRekor: checkpoint(host + " - 1"))
+        let r = release(mutateRekor: checkpoint(host + " - 9223372036854775807"))
+        XCTAssertNil(verify(w.bundle(root: [rotation], targets: t, release: r)).error)
+        // The new root cannot authorize its own proof, and an exact pin never follows the service.
+        let early = w.envelope(type: PayloadType.tuf, payload: payload, signers: signers, mutateRekor: checkpoint(host + " - 2"))
+        XCTAssertEqual(verify(w.bundle(root: [early], targets: t, release: r)).error, .rekorCheckpoint)
+        let exact = w.rootValue(logs: [.object(["origin": .string(host + " - 1"), "public": pub])])
+        XCTAssertEqual(verify(w.bundle(targets: t, release: r), w.inputs(trustedRoot: canon(exact))).error, .rekorCheckpoint)
+        let inputs = w.inputs(trustedRoot: payload)
+        func reject(_ origin: String, name: String = "rekor.sigstore.dev", key: TestKey? = nil) {
+            let bad = release(mutateRekor: checkpoint(origin, name: name, key: key))
+            XCTAssertEqual(verify(w.bundle(targets: t, release: bad), inputs).error, .rekorCheckpoint, origin)
+        }
+        reject(host)
+        reject(host + ".example - 1")
+        for shard in ["", "0", "01", "+1", "-1", "1 ", "1x", "9223372036854775808"] { reject(host + " - " + shard) }
+        reject(host + " - 2", name: "other")
+        reject(host + " - 2", key: TestKey())
+    }
+
     func testRekor() {
         // Entry for another digest.
         XCTAssertEqual(verify(w.bundle(release: release(mutateBody: { b in

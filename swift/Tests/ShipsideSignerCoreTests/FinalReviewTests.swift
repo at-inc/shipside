@@ -141,6 +141,25 @@ final class FinalReviewTests: XCTestCase {
                        ["https://new.example", "https://old.example"])
     }
 
+    func testRekorV1EndpointAndReview() throws {
+        let f = try LedgerFixture(), host = "rekor.sigstore.dev"
+        let pub = f.w.log.json["public"]!
+        let pin: JSONValue = .object(["rekorV1": .string(host), "public": pub])
+        let payload = f.w.rootValue(logs: [pin])
+        let root = try RootMetadata.parse(payload).get()
+        let home = SignerHome(directory: f.dir.appendingPathComponent("home"))
+        _ = try home.pinRoot(channel: "production", payload: canon(payload), replace: false, devOrStaging: false)
+        let cfg = try home.config(channel: "production")
+        XCTAssertEqual(try LogScan.fetchers(.configured(cfg), roots: [root, root]).map(\.name), ["https://" + host])
+        var state = ShipsideSignerState()
+        state.recordRoots([root])
+        XCTAssertEqual(ShipsideSignerState.parse(state.json)?.rootLogs, [LogEndpointKey(origin: host, point: f.w.log.key.point)])
+        // An exact pin for the same endpoint and key still represents a different trust decision.
+        let exact = try RootMetadata.parse(f.w.rootValue(logs: [.object(["origin": .string(host), "public": pub])])).get()
+        XCTAssertTrue(MetadataDiff.show(root: root).contains { $0.contains("log rekorV1 " + host) })
+        XCTAssertTrue(MetadataDiff.root(old: exact, new: root).contains { $0.hasPrefix("+ log rekorV1 " + host) })
+    }
+
     /// The signer's home comes from the user database, not the environment.
     func testHomeIgnoresTheEnvironment() {
         let pw = String(cString: getpwuid(getuid())!.pointee.pw_dir!)

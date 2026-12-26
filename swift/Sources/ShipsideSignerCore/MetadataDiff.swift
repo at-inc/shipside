@@ -11,6 +11,10 @@ public enum MetadataDiff {
         "\(name): threshold \(r.threshold) of \(r.keyids.count) [\(r.keyids.joined(separator: ", "))]"
     }
 
+    static func logLine(_ log: TransparencyLog) -> String {
+        "\(log.isRekorV1 ? "rekorV1" : "origin") \(log.origin)  \(Hex.encode(log.point))"
+    }
+
     // MARK: Complete documents
 
     public static func show(root: RootMetadata) -> [String] {
@@ -18,7 +22,7 @@ public enum MetadataDiff {
         for id in root.keys.keys.sorted() { out.append("  " + keyLine(id, root.keys[id]!)) }
         out.append("  role " + roleLine("root", root.rootRole))
         out.append("  role " + roleLine("targets", root.targetsRole))
-        for l in root.logs { out.append("  log \(l.origin)  \(Hex.encode(l.point))") }
+        for l in root.logs { out.append("  log " + logLine(l)) }
         return out
     }
 
@@ -92,8 +96,8 @@ public enum MetadataDiff {
         out += keys("root", old: old?.keys ?? [:], new: new.keys)
         out += role("root", old: old?.rootRole, new: new.rootRole)
         out += role("targets", old: old?.targetsRole, new: new.targetsRole)
-        let oldLogs = Set((old?.logs ?? []).map { "\($0.origin) \(Hex.encode($0.point))" })
-        let newLogs = Set(new.logs.map { "\($0.origin) \(Hex.encode($0.point))" })
+        let oldLogs = Set((old?.logs ?? []).map(logLine))
+        let newLogs = Set(new.logs.map(logLine))
         for l in newLogs.subtracting(oldLogs).sorted() { out.append("+ log \(l)") }
         for l in oldLogs.subtracting(newLogs).sorted() { out.append("- log \(l)") }
         return out
