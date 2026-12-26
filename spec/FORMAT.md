@@ -150,8 +150,8 @@ succeed iff sn == 0 and r == rootHash
 ```
 
 - The note is split at the first occurrence of the two bytes `\n\n`. The **text** is everything before that point plus one `\n`. There MUST be at least three text lines.
-- Line 1 MUST equal the `origin` of a log in the trusted root's `x-shipside.logs`; line 2 MUST equal `treeSize` in decimal (no leading zeros); line 3 MUST decode (base64) to `rootHash`.
-- After the blank line, each line beginning with the UTF-8 bytes `E2 80 94 20` (em dash, space) is a signature line: the name runs to the last space, then base64 of a 4-byte key hint followed by a DER signature. The key hint of a log key is the first 4 bytes of `SHA-256(SPKI DER)`. The checkpoint is valid if at least one signature line has the log's key hint and a valid DER signature (§3) by the log key over `SHA-256(text)`. Other lines are ignored.
+- Line 1 MUST match one log in the trusted root's `x-shipside.logs` (§5.1). For an `origin` entry, the entire line MUST equal that origin byte for byte. For a `rekorV1` entry, the line MUST be the exact ASCII string `rekor.sigstore.dev - ` followed by the tree ID in canonical ASCII decimal (1 through 9223372036854775807 inclusive, no leading zeros or signs). Line 2 MUST equal `treeSize` in decimal (no leading zeros). Line 3 MUST decode (base64) to `rootHash`.
+- After the blank line, each line beginning with the UTF-8 bytes `E2 80 94 20` (em dash, space) is a signature line: the name runs to the last space, then base64 of a 4-byte key hint followed by a DER signature. The key hint of a log key is the first 4 bytes of `SHA-256(SPKI DER)`. The checkpoint is valid if at least one signature line has the log's key hint and a valid DER signature (§3) by the log key over `SHA-256(text)`, including the entire origin line. For a `rekorV1` entry, that same signature line MUST also have the exact name `rekor.sigstore.dev`. Other lines are ignored.
 - The note MAY end with or without a final `\n`; signature lines are split on `\n`.
 
 ## 5. TUF metadata (the Shipside profile)
@@ -173,7 +173,9 @@ Shipside uses TUF for roles, keys, thresholds and rotation. Root and targets met
  "x-shipside":{"logs":[{"origin":"rekor.sigstore.dev - 1193050959916656506","public":"04…"}]}}
 ```
 
-Required, with types: `_type = "root"`; `version` integer >= 1; `expires` timestamp; `keys` object mapping key id to key object (§3); `roles.root` and `roles.targets`, each with `keyids` (1 to 16 strings, no duplicates, each present in `keys`) and `threshold` (integer, 1 <= threshold <= number of keyids); `x-shipside.logs` (1 to 8 objects, each `origin` a non-empty string and `public` a 130-hex P-256 point). Other roles in `roles` are ignored. `x-shipside.holders` is OPTIONAL (§3.1); signer tools always write it.
+Required, with types: `_type = "root"`; `version` integer >= 1; `expires` timestamp; `keys` object mapping key id to key object (§3); `roles.root` and `roles.targets`, each with `keyids` (1 to 16 strings, no duplicates, each present in `keys`) and `threshold` (integer, 1 <= threshold <= number of keyids); `x-shipside.logs` (1 to 8 objects, each with a `public` 130-hex P-256 point and exactly one of `origin` (non-empty string) or `rekorV1` (literal string `rekor.sigstore.dev`)). Other roles in `roles` are ignored. `x-shipside.holders` is OPTIONAL (§3.1); signer tools always write it.
+
+A root can explicitly authorize Rekor v1 tree changes with `{"rekorV1":"rekor.sigstore.dev","public":"04…"}`. The pinned key authenticates each old or new tree ID under that service (§4.3). A key change still requires explicit authorization. An existing `origin` never implies this policy. The previous root's logs must authenticate the next root's checkpoint (§7.3), so a new root cannot authorize its own transition. Older readers reject the service entry because it lacks `origin`.
 
 ### 5.2 Targets
 
@@ -481,7 +483,7 @@ These settle points the text above left open; the vectors follow them.
 4. Rekor codes: a `body` that is not valid base64 is `E_SCHEMA`; a body that is not Shipside JSON, is not a `hashedrekord` v0.0.1 entry or records another digest is `E_REKOR_ENTRY`; a missing or malformed `spec.signature`, a malformed PEM, a key that is not a counted signer or a signature that does not verify is `E_REKOR_SIGNER`.
 5. PEM: base64 lines may have any non-zero length; empty lines between header and footer are an error (`E_REKOR_SIGNER`); line breaks are `\n` only.
 6. The 1 MiB payload limit also applies to `trustedRoot` (`E_PARSE`).
-7. Checkpoints: every trusted log whose `origin` equals line 1 is tried; the signature line's name is not checked.
+7. Checkpoints: try every matching trusted log (§4.3). Only exact `origin` entries ignore the signature line's name.
 8. RFC 9162 inclusion alone does not bind `treeSize` (some proofs verify under several sizes); the checkpoint check (§4.3) is what binds it, which is why both are required.
 9. A checkpoint signature line is `— <name> <base64>` with a non-empty name (no spaces inside it) and exactly one space before the base64; a line without a name (`— <base64>`) is ignored like any other non-matching line.
 10. A present `x-shipside-hardware` outside `"yubikey-piv"`, `"secure-enclave"`, `"dev"` is `E_SCHEMA`.
