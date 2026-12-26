@@ -11,6 +11,7 @@
 import { join } from 'node:path';
 import {
   formatTimestamp,
+  REKOR_V1_SERVICE,
   hexDecodeOrNull,
   isHex,
   isValidPoint,
@@ -148,6 +149,8 @@ const ROOT_OPTS: OptSpec = {
   'root-threshold': { type: 'string' },
   'targets-threshold': { type: 'string' },
   log: { type: 'string', multiple: true },
+  'rekor-v1': { type: 'string' },
+  'remove-rekor-v1': { type: 'boolean' },
   'dev-log': { type: 'boolean' },
   'remove-log': { type: 'string', multiple: true },
   days: { type: 'string' },
@@ -336,9 +339,16 @@ function rootPayload(o: Opts, base?: any): any {
   const tt = int(o, 'targets-threshold', 1) ?? thr ?? base?.roles.targets.threshold ?? usage('--threshold or --targets-threshold is required');
   let logs = base ? [...base['x-shipside'].logs] : [];
   const removed = list(o, 'remove-log');
-  logs = logs.filter((l: any) => !removed.includes(l.origin));
+  logs = logs.filter((l: any) => l.rekorV1 ? !flag(o, 'remove-rekor-v1') : !removed.includes(l.origin));
+  const rekorKey = str(o, 'rekor-v1');
+  if (rekorKey !== undefined) {
+    const point = hexDecodeOrNull(rekorKey);
+    if (!point || !isValidPoint(point)) usage('--rekor-v1 takes a 130-hex P-256 point');
+    if (logs.some((l: any) => l.rekorV1)) usage('already listed, use --remove-rekor-v1 to replace the key');
+    logs.push({ rekorV1: REKOR_V1_SERVICE, public: rekorKey });
+  }
   for (const l of parseLogs(o)) if (!logs.some((x: any) => x.origin === l.origin)) logs.push(l);
-  if (!logs.length) usage('the root needs at least one log: --log ORIGIN=POINT or --dev-log');
+  if (!logs.length) usage('the root needs at least one log: --log ORIGIN=POINT, --rekor-v1 POINT or --dev-log');
   const days = int(o, 'days', 1) ?? 365;
   const sortedReg: Registry = Object.fromEntries(Object.keys(reg).sort().map((h) => [h, { ...reg[h]!, keys: [...reg[h]!.keys].sort() }]));
   const xs = { ...(base ? base['x-shipside'] : {}), logs, channel: channelFor(o, base), holders: sortedReg };

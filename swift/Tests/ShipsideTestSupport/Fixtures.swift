@@ -132,14 +132,14 @@ public struct World {
     public let builderId = "github:example/shipside/.github/workflows/build.yml@" + String(repeating: "a", count: 40)
 
     public func rootValue(version: UInt64 = 1, keys: [TestKey]? = nil, threshold: UInt64 = 2,
-                   expires: String = "2030-01-01T00:00:00Z", channel: String = "production") -> JSONValue {
+                   expires: String = "2030-01-01T00:00:00Z", channel: String = "production", logs: [JSONValue]? = nil) -> JSONValue {
         let k = keys ?? rootKeys
         return .object([
             "_type": .string("root"), "spec_version": .string("1.0.31"), "version": .integer(version),
             "expires": .string(expires), "consistent_snapshot": .bool(false),
             "keys": keyMap(k),
             "roles": .object(["root": roleJSON(k, threshold), "targets": roleJSON(k, threshold)]),
-            "x-shipside": .object(["logs": .array([log.json]), "channel": .string(channel)]),
+            "x-shipside": .object(["logs": .array(logs ?? [log.json]), "channel": .string(channel)]),
         ])
     }
 

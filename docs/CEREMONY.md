@@ -84,6 +84,8 @@ curl -s https://rekor.sigstore.dev/api/v1/log/publicKey | openssl pkey -pubin -n
 curl -s https://rekor.sigstore.dev/api/v1/log | jq -r .signedTreeHead | head -1     # the origin line
 ```
 
+For a new service whose readers support §5.1, use `--rekor-v1 <hex point>` in place of the exact `--log` below to authorize future numeric tree IDs signed by the same Rekor v1 key. Review the explicit `rekorV1` field and key together. A root pinned to the retired tree still needs a transition logged under its existing policy.
+
 ### 1.3 Root version 1 and targets version 1
 
 `shipside trust init` writes both draft payloads in one step: `trust/root/1.payload.json` (holders, thresholds, logs) and `trust/targets/1.payload.json` (product delegations, approved builders, product policies). It never signs. One signer prepares the inputs; everyone checks them.

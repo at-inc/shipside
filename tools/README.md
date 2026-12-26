@@ -15,6 +15,12 @@ tools/e2e-dev.sh                          # the whole chain offline, dev keys, e
 Node 22 or newer. Dependencies are exact-pinned (`package-lock.json`): `@noble/curves`,
 `@noble/hashes` and the local `@shipside/verify` (`file:../ts`).
 
+For a new root, `trust init --rekor-v1 POINT` explicitly approves the Rekor v1 service and its
+P-256 key across signed numeric tree IDs. Use `origin: "rekor.sigstore.dev"` and that key in
+the monitor and signer endpoint configuration. Existing `--log ORIGIN=POINT` entries stay exact.
+A root bump can use `--remove-rekor-v1` to retire a service key. Its own proof must still verify
+against the previous root.
+
 ## Commands
 
 All commands that take `--ledger DIR` read and write the ledger layout of FORMAT §9. Diagnostics go

@@ -119,6 +119,17 @@ public struct RekorProof: Sendable {
     }
 }
 
+private extension TransparencyLog {
+    func matchesOrigin(_ bytes: ArraySlice<UInt8>) -> Bool {
+        guard isRekorV1 else { return bytes.elementsEqual(origin.utf8) }
+        let prefix = (origin + " - ").utf8
+        guard bytes.starts(with: prefix) else { return false }
+        let shard = bytes.dropFirst(prefix.count)
+        guard shard.count <= 19, let id = Int64(String(decoding: shard, as: UTF8.self)), id > 0 else { return false }
+        return shard.elementsEqual(String(id).utf8)
+    }
+}
+
 /// C2SP signed-note checkpoints (FORMAT §4.3).
 public enum Checkpoint {
     static let emDashSpace: [UInt8] = [0xE2, 0x80, 0x94, 0x20]
@@ -141,7 +152,7 @@ public enum Checkpoint {
         guard let (text, sigLines) = split(note) else { return false }
         let lines = text.dropLast().split(separator: 0x0A, omittingEmptySubsequences: false)
         guard lines.count >= 3 else { return false }
-        let candidates = logs.filter { Array($0.origin.utf8) == Array(lines[0]) }
+        let candidates = logs.filter { $0.matchesOrigin(lines[0]) }
         guard !candidates.isEmpty,
               Array(lines[1]) == Array(String(treeSize).utf8),
               let decodedRoot = Base64.decode(bytes: Array(lines[2])), decodedRoot == rootHash
@@ -157,6 +168,7 @@ public enum Checkpoint {
             let hint = Array(blob.prefix(4))
             let der = Array(blob.dropFirst(4))
             for log in candidates where log.keyHint == hint {
+                if log.isRekorV1 && !parts[0].elementsEqual(log.origin.utf8) { continue }
                 if ShipsideCrypto.verify(derSignature: der, point: log.point, digest: textDigest) { return true }
             }
         }

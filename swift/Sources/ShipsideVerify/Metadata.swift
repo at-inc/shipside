@@ -127,13 +127,33 @@ public struct BuilderEntry: Equatable, Sendable {
 }
 
 public struct TransparencyLog: Equatable, Sendable {
+    /// Endpoint identity: the exact origin, or the service host for a Rekor v1 pin.
     public let origin: String
+    public let isRekorV1: Bool
     public let point: [UInt8]
 
     public init(origin: String, point: [UInt8]) {
         self.origin = origin
+        self.isRekorV1 = false
         self.point = point
     }
+
+    fileprivate init?(_ value: JSONValue) {
+        guard case .string(let pub)? = value["public"],
+              let point = Hex.decode(pub, count: 65), ShipsideCrypto.publicKey(point: point) != nil
+        else { return nil }
+        switch (value["origin"], value["rekorV1"]) {
+        case (.string(let origin)?, nil) where !origin.isEmpty:
+            self.origin = origin
+            self.isRekorV1 = false
+        case (nil, .string(let host)?) where host == "rekor.sigstore.dev":
+            self.origin = host
+            self.isRekorV1 = true
+        default: return nil
+        }
+        self.point = point
+    }
+
     /// First 4 bytes of SHA-256(SPKI DER).
     public var keyHint: [UInt8] { Array(ShipsideCrypto.sha256(ShipsideCrypto.spki(point: point)).prefix(4)) }
 }
@@ -169,12 +189,8 @@ public struct RootMetadata: Equatable, Sendable {
         else { return .failure(.schema) }
         var logs: [TransparencyLog] = []
         for lv in logValues {
-            guard case .object(let lm) = lv,
-                  case .string(let origin)? = lm["origin"], !origin.isEmpty,
-                  case .string(let pub)? = lm["public"],
-                  let point = Hex.decode(pub, count: 65), ShipsideCrypto.publicKey(point: point) != nil
-            else { return .failure(.schema) }
-            logs.append(TransparencyLog(origin: origin, point: point))
+            guard let log = TransparencyLog(lv) else { return .failure(.schema) }
+            logs.append(log)
         }
         // Registry shape checks are part of the first schema pass (B.18).
         var shape: [String: HolderShape]?
