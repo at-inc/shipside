@@ -6,7 +6,18 @@ enum Keychain {
     static let service = "dev.shipside.signer"
 
     static func set(_ data: Data, account: String) throws {
-        delete(account: account)
+        // Never delete a working item before its replacement is safely stored.
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+        ]
+        let status = SecItemUpdate(query as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        if status == errSecItemNotFound { try insert(data, account: account) }
+        else if status != errSecSuccess { throw AppError.keychain }
+    }
+
+    static func insert(_ data: Data, account: String) throws {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -17,7 +28,23 @@ enum Keychain {
         guard SecItemAdd(query as CFDictionary, nil) == errSecSuccess else { throw AppError.keychain }
     }
 
-    static func get(account: String) -> Data? {
+    static func accounts() throws -> [String] {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecReturnAttributes as String: true,
+            kSecMatchLimit as String: kSecMatchLimitAll,
+        ]
+        var result: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        if status == errSecItemNotFound { return [] }
+        guard status == errSecSuccess, let items = result as? [[String: Any]] else { throw AppError.keychain }
+        return items.compactMap { $0[kSecAttrAccount as String] as? String }
+    }
+
+    static func get(account: String) -> Data? { try? read(account: account) }
+
+    static func read(account: String) throws -> Data? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -26,8 +53,10 @@ enum Keychain {
             kSecMatchLimit as String: kSecMatchLimitOne,
         ]
         var out: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &out) == errSecSuccess else { return nil }
-        return out as? Data
+        let status = SecItemCopyMatching(query as CFDictionary, &out)
+        if status == errSecItemNotFound { return nil }
+        guard status == errSecSuccess, let data = out as? Data else { throw AppError.keychain }
+        return data
     }
 
     @discardableResult

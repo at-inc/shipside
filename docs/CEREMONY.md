@@ -2,7 +2,7 @@
 
 This guide covers every change to who can sign: the first enrollment, replacing a lost key, adding or removing a signer, changing a threshold, renewing expiry, and the break-glass YubiKey. Every procedure ends in a new root or targets version that is signed, logged in Rekor and tagged, so the monitor can explain it (FORMAT §9). Read `spec/DESIGN.md` D1, D3 and D13 first.
 
-Commands below use `shipside` (the release tooling in `tools/`) and `shipside-signer` (the macOS signer CLI in `swift/`). The iOS app (`ios/`) can do the signing steps that say "sign" as well.
+Commands below use `shipside` (the release tooling in `tools/`) and `shipside-signer` (the macOS signer CLI in `swift/`). The [iOS app](../ios/README.md#add-an-iphone-to-a-second-channel) can sign roots with an iPhone Secure Enclave key. Use the Mac CLI for targets.
 
 ## Rules for every ceremony
 
@@ -34,7 +34,7 @@ swift/.build/release/shipside-signer keygen --label release
 
 The key is created inside the Secure Enclave with user presence required for every signature. The file under `~/.shipside-signer/` is only a handle that this Mac's Secure Enclave can use; copying it copies nothing usable elsewhere. If the Mac is lost or wiped, so is the key (§2 replaces it).
 
-**Secure Enclave on an iPhone**: Shipside Signer app → Keys → Create Secure Enclave key (Face ID).
+**Secure Enclave on an iPhone**: Shipside Signer app → Keys → enter the channel → Create Secure Enclave key (Face ID). Use a different key for each channel.
 
 **YubiKey** (with `ykman`):
 

@@ -10,14 +10,14 @@ protocol SignerStateStore: AnyObject {
     func load(channel: String) throws -> ShipsideSignerState
     func save(_ state: ShipsideSignerState, channel: String) throws
     /// Channels that have a stored state.
-    func channels() -> [String]
+    func channels() throws -> [String]
 }
 
 extension SignerStateStore {
     /// Reloads the stored state and saves `transform(fresh)`, under one process-wide lock, so two
     /// reviews that finish together both move the state forward (the transform is the core's
     /// forward-only `record`, via `ReleaseReview.updatedState`). A corrupt stored state throws.
-    func update(channel: String, _ transform: (ShipsideSignerState) -> ShipsideSignerState) throws {
+    func update(channel: String, _ transform: (ShipsideSignerState) throws -> ShipsideSignerState) throws {
         StateLock.lock.lock()
         defer { StateLock.lock.unlock() }
         let fresh = try load(channel: channel)
@@ -33,7 +33,7 @@ final class KeychainStateStore: SignerStateStore {
     static func account(_ channel: String) -> String { "signer-state.\(channel)" }
 
     func load(channel: String) throws -> ShipsideSignerState {
-        guard let data = Keychain.get(account: Self.account(channel)) else { return ShipsideSignerState() }
+        guard let data = try Keychain.read(account: Self.account(channel)) else { return ShipsideSignerState() }
         guard case .success(let v) = ShipsideJSON.parse(Array(data)), let s = ShipsideSignerState.parse(v) else {
             throw AppError.stateCorrupt
         }
@@ -41,19 +41,22 @@ final class KeychainStateStore: SignerStateStore {
     }
 
     func save(_ state: ShipsideSignerState, channel: String) throws {
-        try Keychain.set(Data(ShipsideJSON.canonical(state.json)), account: Self.account(channel))
-        var list = channels()
+        // Publish the index first so a failed write cannot orphan a pending approval.
+        var list = try channels()
         if !list.contains(channel) {
             list.append(channel)
             try Keychain.set(try JSONEncoder().encode(list.sorted()), account: Self.indexAccount)
         }
+        try Keychain.set(Data(ShipsideJSON.canonical(state.json)), account: Self.account(channel))
     }
 
     static let indexAccount = "signer-state.index"
 
-    func channels() -> [String] {
-        guard let d = Keychain.get(account: Self.indexAccount), let l = try? JSONDecoder().decode([String].self, from: d) else { return [] }
-        return l.filter(ShipsideID.isValid)
+    func channels() throws -> [String] {
+        guard let data = try Keychain.read(account: Self.indexAccount) else { return [] }
+        guard let list = try? JSONDecoder().decode([String].self, from: data), list.allSatisfy(ShipsideID.isValid)
+        else { throw AppError.stateCorrupt }
+        return list
     }
 }
 
@@ -144,9 +147,11 @@ enum ReviewCommit {
     static func otherChannelsPoints(excluding channel: String, store: SignerStateStore, pinned: [String: [UInt8]]) -> Set<[UInt8]> {
         var out = Set<[UInt8]>()
         for (c, payload) in pinned where c != channel {
-            if case .success(let r) = parseTrustedRoot(payload) { out.formUnion(PinnedRoots.points(r)) }
+            guard case .success(let r) = parseTrustedRoot(payload) else { return [[]] }
+            out.formUnion(PinnedRoots.points(r))
         }
-        for c in store.channels() where c != channel {
+        guard let channels = try? store.channels() else { return [[]] }
+        for c in channels where c != channel {
             // An unreadable state of another channel cannot vouch for separation: treat it as a conflict.
             guard let st = try? store.load(channel: c) else { return [[]] }
             out.formUnion(st.rootKeys.compactMap { Hex.decode($0, count: 65) })

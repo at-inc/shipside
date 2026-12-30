@@ -5,23 +5,53 @@ import Security
 import ShipsideSigning
 import ShipsideVerify
 
-/// The Secure Enclave key created in this app: P-256, access control
+/// The original, unlabelled item stays in place. Only a verified role can select it.
+struct EnclaveSlot: Hashable, Identifiable {
+    let channel: String?
+    static let legacy = EnclaveSlot(channel: nil)
+    private static let prefix = "secure-enclave-key."
+    private init(channel: String?) { self.channel = channel }
+
+    init?(_ channel: String) {
+        guard ShipsideID.isValid(channel) else { return nil }
+        self.channel = channel
+    }
+
+    var id: String { channel.map { Self.prefix + $0 } ?? "secure-enclave-key" }
+    var title: String { channel ?? "Original key" }
+
+    static func stored() throws -> [Self] {
+        try Keychain.accounts().sorted().compactMap { name in
+            if name == legacy.id { return .legacy }
+            guard name.hasPrefix(prefix) else { return nil }
+            return Self(String(name.dropFirst(prefix.count)))
+        }
+    }
+
+    static func eligible(for channel: String, accepts: (EnclaveSlot, KeyObject) -> Bool) throws -> [Self] {
+        try stored().filter { slot in
+            guard slot.channel == nil || slot.channel == channel,
+                  let key = try? EnclaveSigner.load(slot).keyObject else { return false }
+            return accepts(slot, key)
+        }
+    }
+}
+
+/// Each Secure Enclave key created in this app: P-256, access control
 /// `.privateKeyUsage + .biometryCurrentSet` (Face ID / Touch ID for every signature; the key
 /// becomes unusable if the enrolled biometrics change). The Keychain stores only CryptoKit's
 /// encrypted `dataRepresentation`, which only this device's Secure Enclave can use.
 struct EnclaveSigner: ShipsideSigner {
-    static let account = "secure-enclave-key"
     let key: SecureEnclave.P256.Signing.PrivateKey
 
     var publicPoint: [UInt8] { Array(key.publicKey.x963Representation) }
     var hardware: String { "secure-enclave" }
 
     static var isAvailable: Bool { SecureEnclave.isAvailable }
-    static var exists: Bool { Keychain.get(account: account) != nil }
 
-    static func create() throws -> EnclaveSigner {
+    static func create(_ slot: EnclaveSlot) throws -> EnclaveSigner {
         guard SecureEnclave.isAvailable else { throw AppError.unavailable }
-        guard !exists else { return try load() }
+        guard slot.channel != nil, try Keychain.read(account: slot.id) == nil else { throw AppError.keychain }
         var error: Unmanaged<CFError>?
         guard let access = SecAccessControlCreateWithFlags(kCFAllocatorDefault, kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
                                                            [.privateKeyUsage, .biometryCurrentSet], &error) else {
@@ -33,12 +63,12 @@ struct EnclaveSigner: ShipsideSigner {
         } catch {
             throw AppError.unavailable
         }
-        try Keychain.set(key.dataRepresentation, account: account)
+        try Keychain.insert(key.dataRepresentation, account: slot.id)
         return EnclaveSigner(key: key)
     }
 
-    static func load(context: LAContext? = nil) throws -> EnclaveSigner {
-        guard let handle = Keychain.get(account: account) else { throw AppError.keychain }
+    static func load(_ slot: EnclaveSlot, context: LAContext? = nil) throws -> EnclaveSigner {
+        guard let handle = try Keychain.read(account: slot.id) else { throw AppError.keychain }
         do {
             return EnclaveSigner(key: try SecureEnclave.P256.Signing.PrivateKey(dataRepresentation: handle,
                                                                                authenticationContext: context))

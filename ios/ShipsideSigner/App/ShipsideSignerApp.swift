@@ -20,6 +20,8 @@ struct RootView: View {
         TabView {
             NavigationStack { ReviewTab() }
                 .tabItem { Label("Review", systemImage: "checkmark.shield") }
+            NavigationStack { RootSigningView() }
+                .tabItem { Label("Root", systemImage: "person.badge.key.fill") }
             NavigationStack { KeysView() }
                 .tabItem { Label("Keys", systemImage: "key") }
             NavigationStack { SettingsView() }
