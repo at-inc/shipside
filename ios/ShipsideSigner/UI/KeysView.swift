@@ -5,7 +5,9 @@ import SwiftUI
 /// Key management for the ceremony: the key object JSON and key id of each signer key.
 struct KeysView: View {
     @EnvironmentObject var model: AppModel
-    @State private var enclave: KeyObject?
+    @State private var slots: [EnclaveSlot] = []
+    @State private var channel = ""
+    @State private var creating = false
     @State private var yubiKey: KeyObject?
     @State private var dev: KeyObject?
     @State private var error: AppError?
@@ -13,16 +15,42 @@ struct KeysView: View {
 
     var body: some View {
         Form {
-            Section("Secure Enclave") {
-                if let k = enclave {
-                    KeyObjectView(key: k)
-                } else if EnclaveSigner.isAvailable {
-                    Button("Create Secure Enclave key") { createEnclave() }
-                    Text(verbatim: "P-256 in the Secure Enclave; every signature needs Face ID. The key cannot be exported or backed up.")
-                        .font(.caption).foregroundStyle(.secondary)
-                } else {
-                    Text(verbatim: "This device has no Secure Enclave.").foregroundStyle(.secondary)
+            Section {
+                ForEach(slots) { slot in
+                    if let key = try? EnclaveSigner.load(slot).keyObject {
+                        NavigationLink {
+                            Form { KeyObjectView(key: key) }.navigationTitle(slot.title)
+                        } label: {
+                            VStack(alignment: .leading) {
+                                Text(verbatim: slot.title)
+                                Text(verbatim: String(key.keyId.prefix(16)) + "…")
+                                    .font(.caption.monospaced()).foregroundStyle(.secondary)
+                            }
+                        }
+                    } else {
+                        Text(verbatim: "\(slot.title) · Key unavailable").foregroundStyle(.red)
+                    }
                 }
+                if EnclaveSigner.isAvailable {
+                    TextField("Channel (e.g. production)", text: $channel)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    if let slot = EnclaveSlot(channel), slots.contains(slot) {
+                        Text("This channel already has a key.").font(.caption)
+                    }
+                    Button("Create Secure Enclave key") { creating = true }
+                        .disabled(!ShipsideID.isValid(channel) || slots.contains { $0.channel == channel })
+                        .confirmationDialog("Create a key for \(channel)?", isPresented: $creating, titleVisibility: .visible) {
+                            Button("Create key") { createEnclave() }
+                        } message: {
+                            Text("This adds a separate key on this iPhone. Share its public key with the ceremony host to enroll it.")
+                        }
+                } else {
+                    Text("Secure Enclave unavailable on this device.").foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Secure Enclave")
+            } footer: {
+                Text("Each channel needs its own key. Existing keys stay on this device. Changes to Face ID enrollment can invalidate them.")
             }
             Section("YubiKey (PIV slot 9c)") {
                 if let k = yubiKey { KeyObjectView(key: k) }
@@ -50,7 +78,7 @@ struct KeysView: View {
     }
 
     private func load() {
-        if EnclaveSigner.exists, let s = try? EnclaveSigner.load() { enclave = s.keyObject }
+        do { slots = try EnclaveSlot.stored() } catch { self.error = .keychain }
         #if DEBUG
         dev = DevKey.load()?.keyObject
         #endif
@@ -58,7 +86,10 @@ struct KeysView: View {
 
     private func createEnclave() {
         do {
-            enclave = try EnclaveSigner.create().keyObject
+            guard let slot = EnclaveSlot(channel) else { return }
+            _ = try EnclaveSigner.create(slot)
+            slots = try EnclaveSlot.stored()
+            channel = ""
             error = nil
         } catch let e as AppError {
             error = e

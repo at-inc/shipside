@@ -88,7 +88,7 @@ struct AppError: Error, Equatable, Identifiable {
         "A_UNAVAILABLE": "This signer is not available on this device.",
         "A_REBUILD_REQUIRED": "rebuild required: sign with shipside-signer on a Mac",
         "A_POLICY": "The product policy in the targets metadata is malformed.",
-        "E_STALE": "The ledger hides a release newer than the newest one this app verified before. Do not sign.",
+        "E_STALE": "The review no longer matches the latest recorded state. Check the ledger and start a fresh review.",
         "A_MANIFEST": "The build manifest (build-manifest.json) is missing from the statement or the ledger, or does not match the statement.",
         "E_UNEXPLAINED": "The transparency log holds an entry under a product-role key that is neither a verified ledger release nor a verified root or targets version. A release may be hidden from the ledger. Do not sign; alert the other signers.",
         "A_LOG_UNREACHABLE": "The transparency log could not be searched, so hidden releases cannot be ruled out.",
@@ -121,6 +121,9 @@ struct AppError: Error, Equatable, Identifiable {
         "A_SHARED_KEYS": "This root shares a key with another channel's pinned or recorded root. Channels must have separate keys (DESIGN D9). Do not sign.",
         "A_STATE_NOT_SAVED": "The review passed, but the signer state could not be saved to the Keychain. Signing is disabled until it is saved; try saving again.",
         "E_HOLDERS": "A root or targets version breaks the holder rules (FORMAT §3.1): a key moved between holders, was added without its holder's consent or proof of possession, or a holder has too many keys.",
+        "A_GENESIS_REQUIRED": "This device needs the channel’s original version 1 pin to verify the entire history. Consult the ceremony host.",
+        "A_ROOT_REVIEW": "Root verification failed. Check the draft version, pinned channel and ceremony record with the host before retrying.",
+        "A_ROOT_KEY": "No eligible iPhone key. Check the selected channel and the public key in the draft with the ceremony host.",
         "A_ROOT_ENROLLMENT": "The root could not be pinned: it is not a valid canonical root, or this channel has a compiled-in root.",
 
         "E_PARSE": "A document is not Shipside JSON or exceeds a size limit.",

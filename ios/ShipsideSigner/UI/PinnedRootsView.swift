@@ -68,6 +68,9 @@ struct RootEnrollmentView: View {
     var body: some View {
         Form {
             if let r = parsed {
+                Section("Compare with the ceremony record") {
+                    Field("Payload SHA-256", Hex.encode(ShipsideCrypto.sha256(payload)), mono: true)
+                }
                 RootSummary(root: r, channel: channel)
                 Section {
                     TextField("Retype the channel to confirm", text: $retyped)
@@ -96,10 +99,11 @@ struct RootEnrollmentView: View {
 
     private func check() {
         error = nil
-        let bytes = Array(text.utf8)
+        let bytes = Array(text.trimmingCharacters(in: .newlines).utf8)
         guard ShipsideID.isValid(channel), PinnedRoots.compiled()[channel] == nil else { error = .rootEnrollment; return }
         switch parseTrustedRoot(bytes) {
         case .success(let r):
+            guard r.json["x-shipside"]?["channel"] == .string(channel) else { error = .rootEnrollment; return }
             parsed = r
             payload = bytes
         case .failure(let e):

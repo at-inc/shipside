@@ -22,7 +22,18 @@ struct SignView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let review: ReviewResult
-    @State private var choice: SignerChoice = EnclaveSigner.exists ? .secureEnclave : .yubiKeyNFC
+    private let slots: [EnclaveSlot]
+    @State private var slot: EnclaveSlot
+    @State private var choice: SignerChoice
+
+    init(review: ReviewResult) {
+        self.review = review
+        let ids = review.roleKeyIds()
+        let eligible = (try? EnclaveSlot.eligible(for: review.request.channel) { _, key in ids.contains(key.keyId) }) ?? []
+        slots = eligible
+        _slot = State(initialValue: eligible.first ?? .legacy)
+        _choice = State(initialValue: eligible.isEmpty ? .yubiKeyNFC : .secureEnclave)
+    }
     @State private var confirmed = false
     @State private var pin = ""
     @State private var busy = false
@@ -35,7 +46,7 @@ struct SignView: View {
     /// The selected key when it can be read without user interaction.
     var previewKey: KeyObject? {
         switch choice {
-        case .secureEnclave: return EnclaveSigner.exists ? (try? EnclaveSigner.load())?.keyObject : nil
+        case .secureEnclave: return try? EnclaveSigner.load(slot).keyObject
         case .dev:
             #if DEBUG
             return DevKey.load()?.keyObject
@@ -62,7 +73,8 @@ struct SignView: View {
     }
 
     var choices: [SignerChoice] {
-        var c: [SignerChoice] = [.secureEnclave, .yubiKeyNFC, .yubiKeyWired]
+        var c: [SignerChoice] = [.yubiKeyNFC, .yubiKeyWired]
+        if !slots.isEmpty { c.insert(.secureEnclave, at: 0) }
         if model.isDevMode { c.append(.dev) }
         return c
     }
@@ -86,6 +98,11 @@ struct SignView: View {
                         ForEach(choices) { Text(verbatim: $0.title).tag($0) }
                     }
                     .accessibilityIdentifier("signer-picker")
+                    if choice == .secureEnclave && slots.count > 1 {
+                        Picker("Device key", selection: $slot) {
+                            ForEach(slots) { Text(verbatim: $0.title).tag($0) }
+                        }
+                    }
                     if choice.usesPIN {
                         SecureField("YubiKey PIN", text: $pin)
                             .textContentType(.oneTimeCode)
@@ -129,7 +146,8 @@ struct SignView: View {
         }
         .navigationTitle("Sign")
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { pin = ""; dismiss() } } }
-        .onChange(of: choice) { _, _ in keyWarning = nil }
+        .onChange(of: choice) { _, _ in keyWarning = nil; confirmed = false }
+        .onChange(of: slot) { _, _ in confirmed = false }
     }
 
     private func sign() async {
@@ -138,10 +156,15 @@ struct SignView: View {
         error = nil
         let roleKeys = review.roleKeyIds()
         do {
+            try review.checkCurrentRoot(in: model.stateStore)
             let out: SignatureOutput
             switch choice {
             case .secureEnclave:
-                let signer = try EnclaveSigner.load()
+                let signer = try EnclaveSigner.load(slot)
+                guard slots.contains(slot), roleKeys.contains(signer.keyId) else { throw AppError.keyNotInRole }
+                let others = ReviewCommit.otherChannelsPoints(excluding: review.request.channel,
+                    store: model.stateStore, pinned: model.anchors().roots)
+                guard !others.contains([]), !others.contains(signer.publicPoint) else { throw AppError.sharedKeys }
                 out = try await Signing.sign(review, with: signer, firstReleaseConfirmed: firstReleaseConfirmed)
             case .yubiKeyNFC, .yubiKeyWired:
                 let p = pin
@@ -156,6 +179,7 @@ struct SignView: View {
                 #endif
             }
             pin = ""
+            try review.checkCurrentRoot(in: model.stateStore)
             keyWarning = roleKeys.contains(out.keyId) ? nil : .keyNotInRole
             signedPoint = out.point
             output = out

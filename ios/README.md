@@ -1,6 +1,6 @@
 # Shipside Signer (iOS)
 
-A SwiftUI app (iOS 17+) for reviewing and signing Shipside releases on a phone. It does the signer-tool checks in FORMAT §8, then signs with a Secure Enclave key (Face ID) or a YubiKey over NFC, USB-C or Lightning. It depends on the local Swift package in `../swift` (ShipsideVerify, ShipsideProvenance, ShipsideSigning) and on Yubico's YubiKit.
+A SwiftUI app (iOS 17+) for reviewing and signing Shipside releases and root changes on a phone. It runs the signer checks in FORMAT §8 and signs with a Secure Enclave key (Face ID). Release signing also supports a YubiKey over NFC, USB-C or Lightning. It depends on the local Swift package in `../swift` (ShipsideVerify, ShipsideProvenance, ShipsideSigning) and on Yubico's YubiKit.
 
 ## Build
 
@@ -15,7 +15,26 @@ xcodebuild -project ShipsideSigner.xcodeproj -scheme ShipsideSigner \
 
 To build for a device, copy `Local.xcconfig.example` to `Local.xcconfig` (git-ignored) and set `DEVELOPMENT_TEAM`. NFC tag reading needs a paid developer team with the NFC capability.
 
-## How it works
+## Add an iPhone to a second channel
+
+1. Update the app in place with the same signing team, bundle ID and Keychain access. In **Keys**, compare **Original key** with the full ID from your previous ceremony. The app keeps the original Keychain item in place. If it is missing, check the app identity and biometrics before proceeding.
+2. In **Settings → Pin a root**, enter the channel (for example `example-channel`) and its canonical version 1 root payload from the independent ceremony record. Check the SHA-256 and every key ID with the signers. Keep the original pin as the chain advances. For a private ledger, configure a read-only GitHub token.
+3. In **Keys**, enter the channel and select **Create Secure Enclave key**. Each channel has a separate Keychain account. Creation never replaces an existing item. Open the new key and use **Copy key object** to give the public JSON to the ceremony host. Compare the full key ID on the call. The membership display refers to the pinned version only.
+4. The host prepares the next root in the channel ledger following [the second-key procedure](../docs/CEREMONY.md#2a-enrolling-a-second-key-for-a-signer). For example, from the ledger directory with the agreed public file in place, run the following command.
+
+   ```sh
+   shipside trust bump root --ledger . --channel example-channel --add-key signer-a=keys/signer-a-iphone.key.json
+   ```
+
+5. The host makes the draft available at a GitHub commit including the ledger history. In **Root** select the pinned channel, enter the proposed version, and use the ledger base URL, for example `https://raw.githubusercontent.com/<owner>/<ledger>/<40-hex-commit>`. Select **Review root**. The app runs the same metadata checks as the Mac CLI, including the log search. Compare the changes, holders, full IDs and signing digest on the call.
+6. Sign the draft with the new iPhone key to prove possession. The existing Mac key must also sign to consent, and a different holder must sign to meet the two-person threshold. When approving a new key for your holder, check the new device and type the first eight characters of its key ID. For other holders’ new Secure Enclave keys, confirm the IDs on the call. Type the digest prefix and authorize with Face ID.
+7. Save or share the signature JSON for `trust/root/sigs/<version>/<keyid>.json`. The host collects signatures, logs, assembles, publishes and tags the root. Confirm publication before erasing the Mac. The app records pending approvals locally and refuses conflicting versions. A root signature does not grant product signing rights. Use the Mac CLI for targets changes.
+
+To replace a Mac later, keep the registered iPhone key, replace only the Mac key in the proposed root and use **Root** on the phone to consent. The new Mac proves possession and a second holder signs. Update the relevant product roles in targets. Each holder counts once.
+
+## Release signing
+
+The **Review** tab selects eligible Secure Enclave keys by channel and product role. A release that requires an independent rebuild still requires the [Mac workflow](../docs/OPERATOR.md). The app exports signatures for submission by the operator and uses read-only access to GitHub.
 
 1. **Input.** The app takes a link `shipside://review?ledger=<https URL>&product=<id>&channel=<id>&sequence=<n>&release=<64 hex>[&pr=<n>]` (from the release bot's message) or the same values from a form. Every value is treated as an untrusted hint. The values are validated and used only to choose which files to fetch. They are never displayed.
 2. **Fetch.** From the ledger (FORMAT §9) the app fetches the statement payload, the newest `trust/root` and `trust/targets` envelopes, the predecessor `bundle.json` files and the provenance attachments. The optional read-only GitHub token is kept in the Keychain. It is sent only to `api.github.com` and `raw.githubusercontent.com`, never to a ledger host taken from a link. Redirects are refused.
@@ -66,6 +85,7 @@ The sample lives in `TestData/DevData` and is regenerated with `python3 -I TestD
 
 `ShipsideSignerTests` covers:
 
+- channel key separation, duplicate insert refusal, root signatures for consent and proof of possession, Mac replacement, and refusals for stale state or an unavailable log;
 - deep-link and repository parsing, ledger paths, and token scoping;
 - the review pipeline against the DEV ledger: a passing review, plus refusals for a tampered statement, a release id mismatch, a missing or tampered predecessor, a commit range that is not ahead, a provenance digest mismatch, missing provenance, expired trust and a missing root;
 - an end-to-end case: review, sign with a DEV key, then check with ShipsideVerify that the signature file parses, the signature verifies over the release id, and it counts toward a role listing the key.

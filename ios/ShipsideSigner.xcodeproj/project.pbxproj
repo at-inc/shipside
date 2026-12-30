@@ -13,12 +13,14 @@
 		2380818FFE9D6C5CA75B7BA5 /* ShipsideSignerCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4C8DA9B38B4738D86ED45DFE /* ShipsideSignerCore */; };
 		26138003BA2A0A6797F8900B /* SignerState.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3DD92EF3EAC35EE405E56E /* SignerState.swift */; };
 		34E09FB205300F11731E6E35 /* KeysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 201B9AB0A2511D712151786D /* KeysView.swift */; };
+		1A74DF2DFB38F9FF7CADB31C /* RootSigningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B36FA9234BC7476A876759B3 /* RootSigningView.swift */; };
 		42F0A2951B54C05699D37C10 /* ShipsideSignerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DC7C04CFBAFC327FB531357 /* ShipsideSignerApp.swift */; };
 		459872FD8721DEAB7C10D5C4 /* PinnedRootsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0085961C8873696E6CD94B46 /* PinnedRootsView.swift */; };
 		4A97AA33D440BE1DA3D44944 /* ReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD291FED6FE8CD9C4EBC5CF6 /* ReviewView.swift */; };
 		60202F472BFB0478846F898D /* ManualEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2DEF78AB716A7CC886ECBFC /* ManualEntryView.swift */; };
 		625FD3321E26D07F515DB84C /* SignView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2677275F67A4B18353492D93 /* SignView.swift */; };
 		63A34E292674E6E7C7547C28 /* PipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A166DF71C0C1B79044B0191 /* PipelineTests.swift */; };
+		807DCFA002425DC6E2594A52 /* RootSigningTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F707B890022FAEE54436C96 /* RootSigningTests.swift */; };
 		8833222E4C653775951BFCE0 /* ReviewRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62438901B56319E42AA33E46 /* ReviewRequest.swift */; };
 		8AE274B84662034966408BF3 /* ShipsideVerify in Frameworks */ = {isa = PBXBuildFile; productRef = B7D72CA37C9F4B111909C04C /* ShipsideVerify */; };
 		8E6326ED958E68E3144E4F19 /* EndToEndTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052FECFADE371216CCC6D1FD /* EndToEndTests.swift */; };
@@ -31,6 +33,7 @@
 		D5561B0FB60CDC087F223C42 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = D00AE97315FB1E70DA34FA3D /* Keychain.swift */; };
 		D75FB3660ABBD19DA65586B2 /* VerbatimText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E0C0EC26BCD5373732120E0 /* VerbatimText.swift */; };
 		DAC7A33949B65CC87A4B701F /* Ledger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65CD2470F382B9BF2BF3524C /* Ledger.swift */; };
+		C6F4C7ED36FA1774A3A9AB48 /* RootSigning.swift in Sources */ = {isa = PBXBuildFile; fileRef = 172C73CF0F682E915637C48D /* RootSigning.swift */; };
 		E0C06984D9CD080C731F1B1C /* Holders.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD1A189A4245BFC13C52E9A /* Holders.swift */; };
 		EB3DC58B4C8DEEB0928971C4 /* DevData in Resources */ = {isa = PBXBuildFile; fileRef = C62487A32C4BB4843BBF44D4 /* DevData */; };
 		EBA25746A3D1F165C572E274 /* ShipsideVerify in Frameworks */ = {isa = PBXBuildFile; productRef = B68909067AF5D8DB9D40E999 /* ShipsideVerify */; };
@@ -52,15 +55,18 @@
 		0085961C8873696E6CD94B46 /* PinnedRootsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedRootsView.swift; sourceTree = "<group>"; };
 		052FECFADE371216CCC6D1FD /* EndToEndTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EndToEndTests.swift; sourceTree = "<group>"; };
 		201B9AB0A2511D712151786D /* KeysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeysView.swift; sourceTree = "<group>"; };
+		B36FA9234BC7476A876759B3 /* RootSigningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootSigningView.swift; sourceTree = "<group>"; };
 		2677275F67A4B18353492D93 /* SignView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignView.swift; sourceTree = "<group>"; };
 		29AA33A2D2E4AA5EE83C3CB1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		2E0C0EC26BCD5373732120E0 /* VerbatimText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerbatimText.swift; sourceTree = "<group>"; };
 		32DBC173E10782D6FFAFDB3E /* YubiKeyAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YubiKeyAccess.swift; sourceTree = "<group>"; };
 		3704F568A3CD428E7C595A9F /* Signers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Signers.swift; sourceTree = "<group>"; };
 		3A166DF71C0C1B79044B0191 /* PipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipelineTests.swift; sourceTree = "<group>"; };
+		2F707B890022FAEE54436C96 /* RootSigningTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootSigningTests.swift; sourceTree = "<group>"; };
 		5AF7971BB5193ADFDAE67BDD /* TrustedRoots */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TrustedRoots; path = ShipsideSigner/Resources/TrustedRoots; sourceTree = SOURCE_ROOT; };
 		62438901B56319E42AA33E46 /* ReviewRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewRequest.swift; sourceTree = "<group>"; };
 		65CD2470F382B9BF2BF3524C /* Ledger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ledger.swift; sourceTree = "<group>"; };
+		172C73CF0F682E915637C48D /* RootSigning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootSigning.swift; sourceTree = "<group>"; };
 		6613E4716EB8A8653FF74429 /* ShipsideSigner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShipsideSigner.entitlements; sourceTree = "<group>"; };
 		9DC7C04CFBAFC327FB531357 /* ShipsideSignerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShipsideSignerApp.swift; sourceTree = "<group>"; };
 		A870C411056503885BD6A8B2 /* swift */ = {isa = PBXFileReference; lastKnownFileType = folder; name = swift; path = ../swift; sourceTree = SOURCE_ROOT; };
@@ -111,6 +117,7 @@
 				DDD1A189A4245BFC13C52E9A /* Holders.swift */,
 				D00AE97315FB1E70DA34FA3D /* Keychain.swift */,
 				65CD2470F382B9BF2BF3524C /* Ledger.swift */,
+				172C73CF0F682E915637C48D /* RootSigning.swift */,
 				D6C8FACCA99BD8260268D794 /* Review.swift */,
 				62438901B56319E42AA33E46 /* ReviewRequest.swift */,
 				3704F568A3CD428E7C595A9F /* Signers.swift */,
@@ -133,6 +140,7 @@
 			children = (
 				052FECFADE371216CCC6D1FD /* EndToEndTests.swift */,
 				3A166DF71C0C1B79044B0191 /* PipelineTests.swift */,
+				2F707B890022FAEE54436C96 /* RootSigningTests.swift */,
 			);
 			path = ShipsideSignerTests;
 			sourceTree = "<group>";
@@ -195,6 +203,7 @@
 			isa = PBXGroup;
 			children = (
 				201B9AB0A2511D712151786D /* KeysView.swift */,
+				B36FA9234BC7476A876759B3 /* RootSigningView.swift */,
 				D2DEF78AB716A7CC886ECBFC /* ManualEntryView.swift */,
 				0085961C8873696E6CD94B46 /* PinnedRootsView.swift */,
 				BD291FED6FE8CD9C4EBC5CF6 /* ReviewView.swift */,
@@ -326,6 +335,7 @@
 			files = (
 				8E6326ED958E68E3144E4F19 /* EndToEndTests.swift in Sources */,
 				63A34E292674E6E7C7547C28 /* PipelineTests.swift in Sources */,
+				807DCFA002425DC6E2594A52 /* RootSigningTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -338,7 +348,9 @@
 				E0C06984D9CD080C731F1B1C /* Holders.swift in Sources */,
 				D5561B0FB60CDC087F223C42 /* Keychain.swift in Sources */,
 				34E09FB205300F11731E6E35 /* KeysView.swift in Sources */,
+				1A74DF2DFB38F9FF7CADB31C /* RootSigningView.swift in Sources */,
 				DAC7A33949B65CC87A4B701F /* Ledger.swift in Sources */,
+				C6F4C7ED36FA1774A3A9AB48 /* RootSigning.swift in Sources */,
 				60202F472BFB0478846F898D /* ManualEntryView.swift in Sources */,
 				459872FD8721DEAB7C10D5C4 /* PinnedRootsView.swift in Sources */,
 				027D43BA61A599387358D387 /* Review.swift in Sources */,

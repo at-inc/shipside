@@ -73,6 +73,14 @@ struct ReviewResult {
 
     var isSignable: Bool { allChecksPassed && !rebuildRequired && !keyConflict && !stateSaveFailed }
 
+    /// A root can be signed on another tab while a release review is open or fetching.
+    func checkCurrentRoot(in store: SignerStateStore) throws {
+        let state = try store.load(channel: request.channel)
+        guard let core, let version = trust?.root.version, version >= state.rootVersion,
+              state.pendingRoots.isEmpty, let digest = core.verifiedRoots[version],
+              state.roots[version] == digest else { throw AppError.stale }
+    }
+
     var signingDigest: [UInt8]? { releaseId.flatMap { Hex.decode($0, count: 32) } }
 
     var productRole: Role? {
